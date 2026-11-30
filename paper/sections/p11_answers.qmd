@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1.** Jaminan Kesehatan Nasional (JKN) served `r N$y24$text` weighted patients in 2024, compared with `r N$y15$text` in 2015. The served rate rose from `r N$rate15$text` to `r N$rate24$text` per 100,000 members. The ten-year cohort includes `r N$n_pat$text` patients, representing `r N$wt_pat$text` weighted patients (@sec-rq1).
+
+**RQ2.** Of the patients, `r N$old60$text` were aged 60 years or older, compared with `r N$old60_mem$text` of members. The shares of men and women match member shares, and non-workers and self-paying members are over-represented, while subsidised segments are under-represented (@sec-rq2).
+
+**RQ3.** Java accounts for `r N$isl_java$text` of the weighted patients. For `r N$reg_dist$text` of the membership records, the registered facility is in the district of residence (@sec-rq3).
+
+**RQ4.** Of the patients, `r N$cov_fkrtl_only$text` were seen only in hospital, and an admission is the first claim for `r N$inp_first$text` of the patients. From 2019 on, `r N$ref_lo$text` to `r N$ref_hi$text` of the hospital claims carry a recorded referral link (@sec-rq4).
+
+**RQ5.** The claims record about `r N$capture$text` per cent of the external estimate of people with dementia, and the recorded rate is `r N$dem_elder$text` patients with dementia per 100,000 members aged 60 years and over, far below the rate implied by prevalence surveys (@sec-rq5).
+
+**RQ6.** Outpatient visits are almost all hospital claims, and admissions last `r N$los_pd$text` to `r N$los_dem$text` days on average in the two main groups. Of admissions, `r N$cfr_all$text` end in death, and hypertension and stroke accompany more than half of the patients with a hospital claim (@sec-rq6).
+
+**RQ7.** The verified amount of hospital claims was IDR `r N$cost_all$text` billion over the ten years. Admissions accounted for `r N$inp_cost_share$text` of the amount, and the 10 per cent of patients with the highest spending accounted for `r N$top10$text` (@sec-rq7).
+
+**RQ8.** The ten-year served rate differs by a factor of `r N$prov_ratio$text` between provinces and is `r N$icl_ratio$text` times as high in the segments that are not subsidised as in the subsidised segments, for dementia as for all the diseases together (@sec-rq8).

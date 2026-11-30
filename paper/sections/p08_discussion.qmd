@@ -1,0 +1,61 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-disc-principal}
+
+Jaminan Kesehatan Nasional (JKN) recorded `r N$y24$text` weighted patients with Parkinson's disease or dementia in 2024. The served rate nearly tripled from `r N$rate15$text` to `r N$rate24$text` per 100,000 members between 2015 and 2024. Patients are older, mostly seen in hospital and concentrated on Java, in self-paying segments and among non-workers. About one in five patients first appears at an admission. The claims record about `r N$capture$text` per cent of the dementia implied by an external estimate. The verified amount of hospital claims reached IDR `r N$cost_all$text` billion over the ten years, and the 10 per cent of patients with the highest spending accounted for `r N$top10$text` of the amount. The ten-year served rate differs `r N$prov_ratio$text`-fold across provinces and `r N$icl_ratio$text`-fold between segments that are not subsidised and subsidised segments.
+
+## Comparison with other studies {#sec-disc-compare}
+
+The rise in the served rate agrees in direction with global estimates of more people living with Parkinson's disease and dementia because of population ageing and growth [@gbd2016pd; @nichols2022]. The claims cannot establish an increase in disease because coverage and recording also increased. The stable cohort includes only patients present at both ends and stays flat by construction.
+
+The gap between the claims and the external estimates agrees with the literature on under-diagnosis. The recorded rate of `r N$dem_elder$text` per 100,000 members aged 60 years and over is far below the 5 to 7 per cent reported in the prevalence review [@prince2013] and the `r N$farina_prev$text` per cent found among people aged 65 years and over in the Indonesian community survey [@farina2023]. A review found an average interval of `r N$kusoro_ttd$text` years from first symptoms to dementia diagnosis [@kusoro2025]. Both the interval and the limited sensitivity of routine codes [@wilkinson2018; @noyes2007] suggest that the patient count represents a fraction of people with the disease.
+
+The share of patients first recorded at an admission, `r N$inp_first$text`, and the higher share of admissions among patients with other degenerative diseases agree with the finding that people with dementia are admitted more often than other older people [@phelan2012; @engel2022]. The claims do not identify admissions that outpatient care could have prevented, so the paper cannot compare the share with the `r N$engel_acsc$text` per cent of admissions classed as ambulatory care-sensitive in the Victorian study.
+
+Hospital spending represents a fraction of the societal cost. The global model of dementia costs attributes only `r N$wimo_med$text` per cent of the cost to direct medical care and `r N$wimo_inf$text` per cent to informal care [@wimo2023], and the verified amount of hospital claims covers only direct medical care.
+
+## Interpretation by hypothesis {#sec-disc-hyp}
+
+The claims support six of the seven hypotheses and one in part (@tbl-hyp-result). The support concerns the direction of each pattern in the claims and does not identify a cause.
+
+```{r}
+#| label: tbl-hyp-result
+#| tbl-cap: "Result for each hypothesis and the figure that decides the result"
+# Result of each hypothesis with the deciding figures from the register of numbers (R/11_numbers.R). Reads the register; writes nothing.
+tab(data.frame(
+  H = paste0("H", 1:7),
+  Result = c("Supported", "Supported", "Supported", "Supported in part", "Supported", "Supported", "Supported"),
+  `Deciding figures` = c(
+    paste0("Served rate ", N$rate15$text, " per 100,000 members in 2015 and ", N$rate24$text, " in 2024; the stable cohort stays at 2 to 3"),
+    paste0(N$old60$text, " of the patients are aged 60 years or older against ", N$old60_mem$text, " of the members; men are ", N$male$text, " against ", N$male_mem$text),
+    paste0(N$dem_elder$text, " patients with dementia per 100,000 members aged 60 years and over, against 5,000 to 7,000 implied by a prevalence of 5 to 7 per cent; ", N$capture$text, " per cent of the external estimate"),
+    paste0(N$inp_first$text, " of the patients first appear at an admission; an admission is recorded for ", N$adm_oth$text, " of the patients with other degenerative diseases, ", N$adm_dem$text, " with dementia and ", N$adm_pd$text, " with Parkinson's disease"),
+    paste0(N$cov_fkrtl_only$text, " of the patients were seen only in hospital; the referral link is recorded in ", N$ref_lo$text, " to ", N$ref_hi$text, " of the hospital claims from 2019 on"),
+    paste0("The 10 per cent of patients with the highest spending hold ", N$top10$text, "; admissions hold ", N$inp_cost_share$text, " of the amount with ", N$inp_share$text, " of the claims"),
+    paste0("Rate of the segments not subsidised ", N$icl_ratio$text, " times the rate of the subsidised segments (dementia ", N$icld_ratio$text, "); the rate of ", N$prov_hi_name$text, " is ", N$prov_ratio$text, " times the rate of ", N$prov_lo_name$text)),
+  check.names = FALSE))
+```
+
+*Note.* H4 is supported in part because the share of patients with an admission differs little between dementia and Parkinson's disease. *Source:* this study.
+
+## Limitations {#sec-disc-limits}
+
+**The served rate is not a prevalence.** A claim records a diagnosed patient who used JKN, so the cohort misses people who lack a diagnosis, lack enrolment or pay outside JKN. Reading every gradient as a gradient of detection and access is an interpretation because the claims carry no measure of need for care.
+
+**Codes identify the diseases with error.** Studies report widely varying positive predictive value and sensitivity for routine codes [@wilkinson2018; @noyes2007], and the sample records no validation of the codes against clinical findings. The group of dementia holds patients without a code of Parkinson's disease, so patients with both diseases count in Parkinson's disease. The count of patients with any dementia code is larger than the count of the group (Appendix A.3).
+
+**The first claim is not the onset.** The sample starts in 2015, so patients already in care before 2015 first appear in a later setting and at an older age, and the share first recorded at an admission may differ from the share at first contact with the disease.
+
+**The weights and the denominators have limits.** The weighted membership of the sample exceeds the national membership reported by the National Social Security Council (DJSN), and the annual and ten-year rates use different denominators (@sec-data-checks). The ten-year rates are not standardised for age, and age structure differs across segments and provinces. The rate for people aged 60 years and over uses patient age in the year of the first claim and membership in 2024.
+
+**The conditions are a lower bound and the count is an upper bound.** The conditions come from the admission diagnosis and the list of secondary diagnoses, and many claims before 2019 have an empty admission diagnosis. The group of three or more conditions is an upper bound because the extraction assigned patients without a decided condition to the group. Estimating the size of the effect requires an extract of every hospital claim of the patients (@sec-data-required).
+
+**Several tables count claims of all diagnoses.** Tables on referrals and conditions count all hospital claims of the patients, while the other hospital tables count claims with a neurodegenerative code.
+
+**Spending covers hospital claims only.** The sample records no amount for primary care, medicines outside JKN, long-term care or informal care, so the verified amount represents a small share of the cost of the diseases [@wimo2023].
+
+**Deaths are recorded from 2017 and many are missing.** The recorded share of deaths and the case fatality of admissions describe deaths recorded in JKN. The stable cohort has 62 patients, and some provinces have small sample counts, so the paper reports no confidence intervals and suppresses small cells.
+
+## Implications for JKN and programme monitoring {#sec-disc-implications}
+
+The programme could monitor the served rate per 100,000 members aged 60 years and over by province as a signal of detection, because the rate nearly tripled in nine years while the count remained a small fraction of the expected number. The share of patients first recorded at an admission could serve as a second signal of late recognition. The referral link is empty before 2018, so the programme could require the link in the claim to make the route from primary care to hospital traceable. Validation of the codes against clinical records in a few hospitals would tell the programme how much of the gap is under-diagnosis and how much is under-coding. Papua, Nusa Tenggara Timur and Bengkulu have low rates compared with the high rates in Bali, Yogyakarta and Jakarta and would be the first places to test whether the gradient reflects access to geriatric and neurological services. The paper does not test the proposals.

@@ -1,0 +1,48 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+## The pathway from the disease to a claim {#sec-fw-path}
+
+A neurodegenerative disease reaches the claims only after several steps, and the claims record each step differently (@fig-framework). The disease starts in the community years before diagnosis [@kusoro2025]. The patient or family recognises the problem and first contacts primary care or a hospital. A clinician codes a diagnosis in a claim, and the patient receives outpatient or inpatient care. Care ends in an outcome and a cost. Claims record only steps from the first claim onward. Claims omit symptom onset, cognitive tests, medicines bought outside Jaminan Kesehatan Nasional (JKN) and care from families.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**The claims record only the steps from the first claim onward.** Conceptual diagram of the pathway from neurodegenerative disease in the community to a claim, with the hypotheses (H1 to H7) that each step tests. The diagram is conceptual and shows no estimated relation. Source: authors' framework, built from the literature cited in the text."
+#| fig-height: 4.4
+# Conceptual diagram of the pathway from the disease to a record in the claims. Reads nothing; draws boxes (R/09_framework.R).
+f_framework()
+```
+
+## A served rate is a signal of detection and access, not a prevalence {#sec-fw-served}
+
+The number of patients per 100,000 members that the paper calls the served rate is the product of disease in the population, disease recognition, JKN use and claims coding. For diseases often missed, a higher served rate can therefore signal better detection and access to geriatric and neurological services, while a lower served rate can signal under-diagnosis. Detection and access take priority over disease when interpreting a gradient across provinces or segments. The paper applies the detection and access reading throughout, labelling the reading as an interpretation where claims cannot separate the causes.
+
+## Hypotheses {#sec-hypotheses}
+
+The paper draws seven hypotheses (@tbl-hyp) from the literature and claims structure and tests each against the Results tables. The authors wrote the hypotheses after seeing earlier results from the same data, so the hypotheses test the results against stated expectations without offering forecasts made before the numbers existed. Each hypothesis predicts a direction in the claims without assuming a cause.
+
+```{r}
+#| label: tbl-hyp
+#| tbl-cap: "Hypotheses, what the claims should show and the reason for each hypothesis"
+# Table of the seven hypotheses with the evidence each predicts in claims and the source of the reason. Reads nothing; writes nothing.
+tab(data.frame(
+  H = paste0("H", 1:7),
+  Hypothesis = c(
+    "The served rate rises from 2015 to 2024, and a small group of patients that stays in the data in every year does not rise.",
+    "The patients are much older than the members, and the shares of men and women are close to the shares among the members.",
+    "The claims record a small fraction of the expected dementia, far below the prevalence that surveys report for people aged 60 years and over.",
+    "A large share of the patients is first recorded at a hospital admission, and patients with dementia and with other degenerative diseases reach an admission more often than patients with Parkinson's disease.",
+    "Most patients are seen in hospital only, primary-care claims carry few neurodegenerative codes, and most hospital claims carry a referral link from primary care once the link is recorded.",
+    "Spending is concentrated in a small share of the patients and in admissions, which cost more for each claim than outpatient visits.",
+    "The served rate is higher in the membership segments that are not subsidised and in the provinces with large cities, and the gradient is as steep for dementia as for all the diseases together."),
+  `Reason` = c(
+    "Population ageing raises the number of patients [@gbd2016pd; @nichols2022]; JKN coverage and coding also grew; a fixed group cannot show growth in recognition.",
+    "Both diseases rise steeply with age [@benshlomo2024; @prince2013]; Parkinson's disease is more common in men [@gbd2016pd] and dementia in women [@nichols2022], so the two may offset each other.",
+    "Surveys report prevalences of 5 to 7 per cent of people aged 60 years and over [@prince2013] and of 27.9 per cent of people aged 65 years and over in Indonesia [@farina2023]; codes miss many cases [@wilkinson2018].",
+    "The interval from the first symptoms to the diagnosis of dementia is long [@kusoro2025], and people with dementia are admitted often, also for conditions that outpatient care can prevent [@phelan2012; @engel2022].",
+    "Hospitals hold the neurological services, and the referral system of JKN directs patients from primary care to hospital [@agustina2019].",
+    "Inpatient care costs more than outpatient care, and chronic diseases concentrate spending in a few patients; direct medical costs are only part of the societal cost [@wimo2023].",
+    "The inverse care law states that care goes to those who need it least [@hart1971]; membership segments rank the ability to pay, and a concentration index measures the gradient [@wagstaff1991; @kakwani1997]."),
+  check.names = FALSE))
+```
+
+*Note.* The segments that are not subsidised are the self-paying members (PBPU), the employees (PPU) and the non-workers (BP), while the subsidised segments are PBI APBN (central government) and PBI APBD (regional governments). *Source:* this study; the sources are in the right-hand column.

@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Parkinson’s Disease and Dementia in Health Insurance Claims, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/37/"
+repository-code: "https://github.com/arc-idn/wp-037-neurodegenerative-jkn"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Parkinson’s disease and dementia are chronic neurodegenerative diseases affecting more people as populations age (GBD 2016 Parkinson’s Disease Collaborators, 2018; GBD 2019 Dementia Forecasting Collaborators, 2022), and dementia is often recognised late (Kusoro et al., 2025). Little is known from the claims of the national health insurance scheme (JKN) about how many patients with the diseases the scheme serves, where and at which point of care the patients first appear in the claims, how much of the expected dementia the claims record, what the care costs and whether service is spread equally."
+keywords:
+  - "JKN Services"
+  - "detection gap"
+  - "under-diagnosis"
+  - "long-term care"
+  - "population ageing"
+  - "late diagnosis"
+  - "dementia detection"
+preferred-citation:
+  type: report
+  title: "Parkinson’s Disease and Dementia in Health Insurance Claims, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "37"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/37/"
+  license: CC-BY-4.0

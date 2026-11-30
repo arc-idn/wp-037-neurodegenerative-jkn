@@ -1,0 +1,170 @@
+# Appendix {.unnumbered #sec-appendix}
+
+## A.1 Corrections of the earlier edition {.unnumbered #sec-app-corrections}
+
+The paper keeps the tables of edition 7 and corrects one number and several statements and labels, and @tbl-corrections lists each correction with the earlier text and the new text. The companion workbook holds 42 sheets, and 41 of the sheets are identical to the workbook of edition 7.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Corrections of edition 7: the earlier text and the new text"
+# Table of the corrections of the earlier edition, written from the tables themselves. Reads A, A_old and the register of numbers; writes nothing.
+corr <- data.frame(
+  Item = c("Shares of the conditions of the patients",
+           "Counts of the primary-care table",
+           "Counts of the registration tables",
+           "Scope of the referral tables and the table of conditions",
+           "Mean length of stay",
+           "Statement on the stable cohort",
+           "Name of the rate",
+           "Rate by province, segment and island",
+           "Provinces of the registration table",
+           "Comparison with other themes"),
+  `Edition 7` = c(paste0("Hypertension ", N$com_ht_old$text, ", stroke ", N$com_stroke_old$text, ", diabetes ", N$com_dm_old$text, ", ischaemic heart disease ", N$com_ihd_old$text,
+                         ", heart failure ", N$com_hf_old$text, ", chronic obstructive pulmonary disease ", N$com_copd_old$text, ", chronic kidney disease ", N$com_ckd_old$text,
+                         ", depression ", N$com_dep_old$text, " of all ", N$n_pat$text, " patients"),
+                  "Labelled as unique primary-care patients", "Labelled as unique members",
+                  "Described as neurodegenerative claims", "Whole days (6, 8 and 6 for the three groups)",
+                  "A similar shape of the stable cohort meant that the trend is not an artefact of accrual",
+                  "Prevalence in one tile text and in the figure titles", "Described as patients per 100,000 members without the period",
+                  "Shown as codes", "Case fatality compared with the near-zero case fatality of eye and elective themes"),
+  `This edition` = c(paste0("Hypertension ", N$com_ht$text, ", stroke ", N$com_stroke$text, ", diabetes ", N$com_dm$text, ", ischaemic heart disease ", N$com_ihd$text,
+                            ", heart failure ", N$com_hf$text, ", chronic obstructive pulmonary disease ", N$com_copd$text, ", chronic kidney disease ", N$com_ckd$text,
+                            ", depression ", N$com_dep$text, " of the ", N$n_hosp_pts$text, " patients with a hospital claim"),
+                     paste0("Labelled as primary-care claims (", N$fktp_claims$text, " claims for ", N$n_fktp_pts$text, " patients)"),
+                     paste0("Labelled as membership records (", N$reg_n$text, " records, one for each patient and year)"),
+                     "Described as all hospital claims of the patients, whatever the diagnosis",
+                     paste0("One decimal (", N$los_pd$text, ", ", N$los_dem$text, " and ", N$los_oth$text, " days)"),
+                     "The flat line shows steady recording of patients who stay in care and does not show growth in recognition",
+                     "Served rate", "Ten-year served rate per 100,000 members", "Shown as the names of the provinces", "Removed, because the paper does not hold the figures of the other themes"),
+  Reason = c("The conditions are read on hospital claims, so the patients without a hospital claim cannot carry a condition and leave the denominator",
+             "The table counts claims", "The membership file holds one record for each patient and year",
+             "The tables read all hospital claims of the patients", "The mean of the bundle holds one decimal and the table showed the rounded value",
+             "The cohort has no new entrants by construction", "The paper cannot measure prevalence", "The patients are counted over ten years", "Readability", "No source in the paper"),
+  check.names = FALSE)
+stopifnot(nrow(corr) == N$n_corr$value)
+tab(corr)
+```
+
+*Note.* The shares in the first row are the only numbers that change in the tables, in the sheet of the conditions of the companion workbook. *Source:* this study.
+
+## A.2 Inputs of the paper and the checks of the inputs {.unnumbered #sec-app-checks}
+
+The render stops if one of `r N$n_checks$text` arithmetic checks fails, and @tbl-checks lists the checks. The cost code reproduced every object of the frozen tables of the engine on the claimed amount (@tbl-parity).
+
+```{r}
+#| label: tbl-checks
+#| tbl-cap: "Arithmetic checks of the tables of the paper"
+# Table of the arithmetic checks (R/10_checks.R). Reads CK; writes nothing.
+tab(data.frame(Check = names(CK$checks), Result = ifelse(unname(CK$checks), "Holds", "Fails"), check.names = FALSE))
+```
+
+*Note.* Each check compares one table with another table that must give the same count or the same total. *Source:* this study.
+
+```{r}
+#| label: tbl-parity
+#| tbl-cap: "Parity of the cost code on the claimed amount with the frozen tables of the engine"
+# Table of the parity check of the cost code on the claimed amount (R/03_corrections.R). Reads PAR; writes nothing.
+tab(data.frame(Object = PAR$object, Result = ifelse(PAR$ok, "Identical", "Differs"), Detail = PAR$detail, check.names = FALSE))
+```
+
+*Note.* The check compares the cost tables that the code rebuilds from the raw hospital claims with the tables of the frozen engine run of 3 August 2026. *Source:* this study.
+
+## A.3 Data checks and choices of the analysis {.unnumbered #sec-app-choices}
+
+@tbl-na15 shows the share of hospital claims with an empty admission diagnosis by year.
+
+```{r}
+#| label: tbl-na15
+#| tbl-cap: "Hospital claims with an empty admission diagnosis, by year. Unit: hospital claims with a neurodegenerative code in the sample"
+# Empty admission diagnosis field (FKL15A) by year, from the raw hospital claims. Reads CK; writes nothing.
+n15 <- CK$na15_year; n15$share <- formatC(n15$share, format = "f", digits = 1)
+names(n15) <- c("Year", "Claims", "Claims with an empty admission diagnosis", "Share (%)")
+n15$Year <- as.character(n15$Year)
+tab(n15)
+```
+
+*Note.* The table counts sample claims with a neurodegenerative code in any diagnosis field. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+Four analysis choices affect interpretation, and @tbl-choices quantifies each effect where the data allow.
+
+```{r}
+#| label: tbl-choices
+#| tbl-cap: "Choices of the analysis that the paper keeps, and the size of each effect"
+# Choices of the analysis that affect the reading, with the size of each effect where the folder allows. Reads the register of numbers; writes nothing.
+tab(data.frame(
+  Choice = c("The group of dementia holds patients without a code of Parkinson's disease",
+             "The ten-year rates divide by the weighted membership of the sample",
+             "The group of three or more conditions counts patients without a decided condition",
+             "The first claim of a patient is the first claim of 2015 or later"),
+  `Size of the effect` = c(
+    paste0("The sample counts ", N$dem_any$text, " patients with a dementia code in a hospital claim and ", N$g_dem_raw$text, " in the group; with the mean weight of the group, the weighted patients would be about ", N$dem_any_wt$text, " and the share of the external estimate about ", N$dem_any_capture$text, " per cent against ", N$capture$text, " per cent"),
+    paste0("The ten-year served rate of all patients is ", N$ten_rate_sample$text, " per 100,000 members with the weighted membership of the sample and ", N$ten_rate_djsn$text, " with the national membership of 2024"),
+    "Not sized: the number of patients whose count of conditions is undecided cannot be rebuilt without the rows of all hospital claims of the patients (@sec-data-required)",
+    "Not sized: the sample has no claim before 2015, so the share of patients already in care in 2015 is unknown"),
+  `Treatment in the paper` = c("Stated in the notes of the exhibits and in the limitations", "Stated in @sec-data-source and @sec-methods-rates",
+                               "The group is labelled an upper bound", "Stated in @sec-rq4 and the limitations"),
+  check.names = FALSE))
+```
+
+*Note.* The first row follows the cohort flow in @tbl-cohort. *Source:* this study.
+
+## A.4 Tables behind the figures and further tables {.unnumbered #sec-app-tables}
+
+The tables give the numbers behind the Results figures and include rows absent from the Results.
+
+```{r}
+#| label: tbl-app-prov
+#| tbl-cap: "Ten-year served rate by province, all provinces. Unit: weighted unique patients per 100,000 weighted members"
+# Ten-year served rate for all provinces. Reads A$served_rate_prov; writes nothing (the companion table is the table of the Results).
+sra <- A$served_rate_prov |> filter(prov_name != "Unknown") |> select(prov_name, island, raw_pts, neuro_wt, genpop_wt, rate_per100k) |> arrange(desc(rate_per100k))
+showtab(sra, lab = c(prov_name = "Province", island = "Island", raw_pts = "Patients (sample)", neuro_wt = "Patients (weighted)", genpop_wt = "Members (weighted)", rate_per100k = "Rate per 100,000 members"),
+        cols = c("raw_pts", "neuro_wt", "genpop_wt", "rate_per100k"))
+```
+
+*Note.* The map omits provinces with fewer than 30 patients in the sample, while the table includes the same provinces. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-repr
+#| tbl-cap: "Representation of sex, age, ward class and diagnostic group among the patients. Unit: per cent of weighted patients and of weighted members, and the ratio of the two"
+# Representation index of the other characteristics. Reads A$repr_index; writes nothing.
+rj <- A$repr_index |> filter(!char %in% c("Membership Segment", "Island")) |> select(char, level, Overall, GeneralPop, repr)
+showtab(rj, lab = c(char = "Characteristic", level = "Group", Overall = "Patients (%)", GeneralPop = "Members (%)", repr = "Representation index"), dec = 1)
+```
+
+*Note.* Members have no diagnostic group, so the representation index is blank for diagnostic groups. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-island
+#| tbl-cap: "Patients by island of residence. Unit: weighted unique patients and patients in the sample"
+# Table behind the island figure. Reads A$geo_island; writes nothing.
+showtab(A$geo_island |> mutate(pct = round(pct, 1)), lab = c(island = "Island", wt_pts = "Patients (weighted)", raw_pts = "Patients (sample)", pct = "Share (%)"), cols = c("wt_pts", "raw_pts")) |> gt::fmt_number(columns = pct, decimals = 1)
+```
+
+*Note.* The share uses weighted patients with a known island as the denominator. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-coverage
+#| tbl-cap: "Patients by the level of care in which the patient has a claim. Unit: weighted unique patients and patients in the sample"
+# Table behind the figure of the levels of care. Reads A$coverage; writes nothing.
+showtab(A$coverage |> select(grpc, raw, wt, pct) |> mutate(pct = round(pct, 1)), lab = c(grpc = "Level of care", raw = "Patients (sample)", wt = "Patients (weighted)", pct = "Share (%)"), cols = c("raw", "wt")) |> gt::fmt_number(columns = pct, decimals = 1)
+```
+
+*Note.* The three groups add up to the cohort. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-setting
+#| tbl-cap: "Hospital claims with a neurodegenerative code by setting. Unit: hospital claims"
+# Table behind the figure of the hospital settings. Reads A$setting_split; writes nothing.
+showtab(A$setting_split, lab = c(setting = "Setting", raw = "Claims (sample)", wt = "Claims (weighted)"))
+```
+
+*Note.* The table counts claims with a neurodegenerative code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-pareto
+#| tbl-cap: "Concentration of the verified amount among patients. Unit: per cent of the weighted verified amount"
+# Table behind the figure of the concentration of spending. Reads A$pareto; writes nothing.
+showtab(A$pareto, lab = c(top_pct = "Highest-spending patients (%)", spend_share = "Share of the verified amount (%)"), dec = 1)
+```
+
+*Note.* Patients are ranked on the verified amount of all their claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.

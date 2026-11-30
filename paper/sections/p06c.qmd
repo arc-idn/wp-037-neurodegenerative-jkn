@@ -1,0 +1,183 @@
+## RQ5: How much of the expected dementia do the claims record? {#sec-rq5}
+
+**The weighted patients with dementia over the ten years equal about `r N$capture$text` per cent of the external estimate of 1.2 million people with dementia in Indonesia.** The claims record `r N$dem_cum$text` weighted patients in the group of dementia from 2015 to 2024 (@tbl-gap). The share is an upper bound for any single year because the count is cumulative over ten years and the estimate refers to one point in time. Patients with dementia whose claims carry a code of Parkinson's disease belong to the group of Parkinson's disease and fall outside the count. The paper has not rechecked the estimate's source.
+
+```{r}
+#| label: tbl-gap
+#| tbl-cap: "Weighted patients with dementia in the claims against an external estimate. Unit: weighted unique patients"
+# Detection gap: weighted dementia patients against the external benchmark. Reads A$served_cumulative; writes outputs/tables/A5_dementia_gap.csv.
+sc <- A$served_cumulative
+bench <- data.frame(
+  metric = c("JKN-served dementia 2015-2024 (weighted, cumulative)", "EXTERNAL prevalence benchmark (~1.2 million, ADI/MoH; illustrative)",
+             "% captured by JKN (upper bound; cumulative 10-year)", "GBD triangulation slot (true prevalence)"),
+  value = c(fmt(dem_wt_cum), fmt(DEM_BENCHMARK), paste0(dem_capture_pct, "%"), "[to be populated - requires external GBD estimate]"))
+addXL("A5_dementia_gap", bench)
+showtab(data.frame(Measure = c("Weighted patients with dementia in the claims, 2015 to 2024 (cumulative)", "External estimate of people with dementia (illustrative)",
+                               "Share of the estimate recorded in the claims (upper bound)"),
+                   Value = c(fmt(dem_wt_cum), fmt(DEM_BENCHMARK), paste0(dem_capture_pct, "%"))))
+```
+
+*Note.* The illustrative external estimate comes from outside the dataset. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. The estimate serves as an external benchmark.
+
+**Against the population aged 60 years and over, the claims record `r N$dem_elder$text` patients with dementia per 100,000 members, and `r N$all_elder$text` per 100,000 with any neurodegenerative disease.** The denominator is `r N$elder_pop$text` weighted members aged 60 years and over (@tbl-elderly). A prevalence of 5 to 7 per cent in the same age group [@prince2013] equals 5,000 to 7,000 per 100,000, so the recorded dementia rate is `r N$elder_pct_lo$text` to `r N$elder_pct_hi$text` per cent of the implied rate. A community survey in Indonesia reported `r N$farina_prev$text` per cent prevalence among people aged 65 years and over [@farina2023]. The survey prevalence equals `r N$farina_rate$text` per 100,000, while the recorded rate is about `r N$elder_pct_farina$text` per cent of the implied rate. The comparison is rough because the claims count patients over ten years, whereas the surveys count prevalence at one time. The rates implied by the surveys are `r N$elder_x_lo$text` to `r N$elder_x_hi$text` times the recorded dementia rate. Every estimate cited in the paper shows a large gap.
+
+```{r}
+#| label: tbl-elderly
+#| tbl-cap: "Patients per 100,000 members aged 60 years and over, ten years. Unit: weighted unique patients per 100,000 members aged 60 years and over"
+# Aging denominator: patients aged 60 years and over per 100,000 members aged 60 years and over. Reads A$elderly_served and A$elderly_denom; writes outputs/tables/A6_aging_denominator.csv.
+es <- A$elderly_served |> select(group, raw_pts, wt_pts, wt_elderly, rate_per100k_elderly)
+addXL("A6_aging_denominator", es)
+showtab(es, lab = c(group = "Group", raw_pts = "Patients aged 60 or over (sample)", wt_pts = "Patients aged 60 or over (weighted)", wt_elderly = "Weighted members aged 60 or over",
+                    rate_per100k_elderly = "Patients per 100,000 members aged 60 or over"))
+```
+
+*Note.* The numerator counts patients aged 60 years or older in the year of the first claim over the ten years, and the denominator counts weighted members aged 60 to 110 years in 2024. The group of dementia holds the patients without a code of Parkinson's disease. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**H3 holds: the claims record a small fraction of the expected dementia.** The low count does not establish that dementia is rare. The count is consistent with missed or never coded diagnoses, with care sought outside Jaminan Kesehatan Nasional (JKN), and with the limited sensitivity of routine codes in other countries [@wilkinson2018].
+
+## RQ6: What do the claims show about hospital care, deaths and other conditions? {#sec-rq6}
+
+### Setting, ownership and length of stay {#sec-rq6-setting}
+
+**Outpatient visits are `r N$out_share$text` of the hospital claims with a neurodegenerative code in the sample, and admissions are `r N$inp_share$text`.** The sample contains `r N$out_raw$text` outpatient claims and `r N$inp_raw$text` admissions (@fig-setting). Public hospitals account for `r N$own_pub$text` of weighted hospital claims and private hospitals for `r N$own_priv$text` (@tbl-owner).
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Outpatient visits are almost all of the hospital claims.** Unit: weighted hospital claims with a neurodegenerative code, by setting, 2015-2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15 (the table of the figure is @tbl-app-setting)."
+#| fig-height: 2.6
+# Hospital care setting. Reads A$setting_split; writes outputs/tables/C1_setting.csv.
+addXL("C1_setting", A$setting_split)
+ss <- A$setting_split |> mutate(setting=fct_reorder(setting, wt))
+ggplot(ss, aes(wt, setting, fill=setting)) + geom_col(show.legend=FALSE, width=.6) +
+  geom_text(aes(label=fmt(wt)), hjust=-0.05, size=3.9, color=NAVY) +
+  scale_fill_manual(values=c(BLUE,NAVY)) +
+  scale_x_continuous(labels=label_number(scale=1e-3,suffix="k"), expand=expansion(mult=c(0,.16))) +
+  labs(title="Neurodegenerative FKRTL care setting (outpatient vs inpatient)",
+       x="Claims (weighted)", y=NULL, caption=CAP) + th()
+```
+
+```{r}
+#| label: tbl-owner
+#| tbl-cap: "Ownership of the hospitals of the claims. Unit: hospital claims with a neurodegenerative code"
+# Ownership of the hospital. Reads A$ownership; writes outputs/tables/C3_ownership.csv.
+addXL("C3_ownership", A$ownership)
+showtab(A$ownership, lab = c(owner = "Ownership", raw = "Claims (sample)", wt = "Claims (weighted)"))
+```
+
+*Note.* Owner codes 1 to 8 identify public hospitals, and owner code 9 identifies private hospitals. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The mean stay is `r N$los_pd$text` days for Parkinson's disease, `r N$los_dem$text` days for dementia and `r N$los_oth$text` days for the other degenerative diseases. Stays are longest in psychiatric hospitals.** The mean stay is `r N$los_psy$text` days in psychiatric hospitals, compared with `r N$los_c$text` days in class C hospitals (@tbl-los and @tbl-los-class). Class A hospitals record a mean of `r N$los_a$text` days.
+
+```{r}
+#| label: tbl-los
+#| tbl-cap: "Length of stay of admissions by diagnostic group. Unit: admissions with a neurodegenerative code"
+# Length of stay by diagnostic group. Reads A$los; writes outputs/tables/C2_los.csv.
+sl <- A$los |> filter(n_inp >= 20) |> select(grp, n_inp, mean_los, median_los, q1, q3)
+addXL("C2_los", sl)
+showtab(sl, lab = c(grp = "Diagnostic group", n_inp = "Admissions (sample)", mean_los = "Mean (days)", median_los = "Median (days)", q1 = "First quartile (days)", q3 = "Third quartile (days)"),
+        cols = c("n_inp", "median_los", "q1", "q3")) |> gt::fmt_number(columns = mean_los, decimals = 1)
+```
+
+*Note.* The table counts admissions with stays of 0 to 365 days and excludes groups with fewer than 20 admissions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-los-class
+#| tbl-cap: "Length of stay of admissions by class of hospital. Unit: admissions with a neurodegenerative code"
+# Length of stay by hospital class. Reads A$los_class; writes outputs/tables/C2_los_class.csv.
+lc <- A$los_class |> filter(n_inp >= 20)
+addXL("C2_los_class", lc)
+showtab(lc, lab = c(kelas_rs = "Class of hospital", n_inp = "Admissions (sample)", mean_los = "Mean (days)", median_los = "Median (days)"),
+        cols = c("n_inp", "median_los")) |> gt::fmt_number(columns = mean_los, decimals = 1)
+```
+
+*Note.* The table excludes classes with fewer than 20 admissions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Patients with other degenerative diseases reach an admission far more often than patients with Parkinson's disease or dementia.** The claims record an admission for `r N$adm_pd$text` of patients with Parkinson's disease, `r N$adm_dem$text` of patients with dementia and `r N$adm_oth$text` of patients with other degenerative diseases (@fig-inpshare). The first claim is an admission for `r N$inp_first$text` of the weighted patients (@sec-rq4). The claims partly support H4 because about one in five patients first appears at an admission, patients with other degenerative diseases reach an admission far more often, and the difference between dementia and Parkinson's disease is small.
+
+```{r}
+#| label: fig-inpshare
+#| fig-cap: "**Patients with other degenerative diseases reach an admission far more often.** Unit: per cent of the patients in the sample with at least one admission, by diagnostic group, 2015-2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 2.8
+# Patients with an admission by diagnostic group. Reads A$inpatient_share; writes outputs/tables/F2_inpatient_share.csv.
+is <- A$inpatient_share |> mutate(grp=fct_reorder(grp, pct_any_inp))
+addXL("F2_inpatient_share", A$inpatient_share)
+ggplot(is, aes(pct_any_inp, grp, fill=grp)) + geom_col(show.legend=FALSE, width=.6) +
+  geom_text(aes(label=paste0(pct_any_inp,"%")), hjust=-0.1, size=3.9, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=COLS7[1:3]) + scale_x_continuous(expand=expansion(mult=c(0,.16))) +
+  labs(title="Share of patients with >=1 inpatient admission by neurodegenerative subgroup",
+       subtitle="Unit: unique patients. Dementia & other degenerative more often reach inpatient care (complications, advanced presentation).",
+       x="% patients with an admission", y=NULL, caption=CAP) + th()
+```
+
+### Deaths and continuity of care {#sec-rq6-deaths}
+
+**In-hospital deaths are `r N$cfr_all$text` of the admissions, and the share is highest for the other degenerative diseases.** Case fatality is `r N$cfr_all$text` for all admissions (`r N$cfr_deaths$text` deaths in `r N$cfr_n$text` admissions), `r N$cfr_pd$text` for Parkinson's disease, `r N$cfr_dem$text` for dementia and `r N$cfr_oth$text` for the other degenerative diseases (@tbl-cfr). The membership file records a death for `r N$deaths_rec_n$text` of `r N$n_pat$text` sample patients (`r N$deaths_rec$text`), and the recorded deaths represent `r N$deaths_wt$text` weighted patients (@tbl-mort). The membership file records deaths only from 2017. Many deaths occur outside hospital, so the recorded share of deaths is a lower bound.
+
+```{r}
+#| label: tbl-mort
+#| tbl-cap: "Recorded deaths and the case fatality of admissions. Unit: patients and admissions in the sample"
+# Mortality: recorded deaths and the case fatality of admissions. Reads A$mort_overall and A$cfr_inp; writes outputs/tables/F3_mortality.csv.
+mo <- A$mort_overall; cfr <- A$cfr_inp
+modf <- data.frame(metric = c("Recorded deaths (PSTV18, all-cause)", "% cohort (crude)", "Neurodegenerative inpatient CFR (FKL14=3)"),
+                   value = c(fmt(mo$deaths_pstv18), paste0(mo$crude_pct, "%"), paste0(cfr$cfr_pct, "%")))
+addXL("F3_mortality", modf)
+showtab(data.frame(Measure = c("Deaths recorded in the membership file (all causes)", "Share of the patients of the sample (crude)", "Case fatality of admissions (discharge status death)"), Value = modf$value))
+```
+
+*Note.* The crude share counts deaths from all causes among patients in the sample, and the membership file records deaths from 2017. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-cfr
+#| tbl-cap: "Case fatality of admissions by diagnostic group. Unit: admissions with a neurodegenerative code"
+# Case fatality by diagnostic group. Reads A$cfr_grp; writes outputs/tables/F3b_cfr_grp.csv.
+cg <- A$cfr_grp |> filter(n_inp >= 20) |> select(grp, n_inp, n_death, cfr_pct)
+addXL("F3b_cfr_grp", cg)
+showtab(cg, lab = c(grp = "Diagnostic group", n_inp = "Admissions (sample)", n_death = "Deaths (sample)", cfr_pct = "Case fatality (%)"), cols = c("n_inp", "n_death")) |>
+  gt::fmt_number(columns = cfr_pct, decimals = 1)
+```
+
+*Note.* The table excludes groups with fewer than 20 admissions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Patients return to hospital within a median of `r N$gap_med$text` days, and long gaps are rare.** The median interval between successive hospital claims for the same patient is `r N$gap_med$text` days, and `r N$gap_365$text` of the `r N$gap_n$text` intervals exceed 365 days (@tbl-continuity). The measure counts only patients who return, so patients who stop attending do not appear in the intervals.
+
+```{r}
+#| label: tbl-continuity
+#| tbl-cap: "Intervals between successive hospital claims of a patient. Unit: intervals between claims"
+# Continuity of care: intervals between successive hospital claims. Reads A$visit_gap; writes outputs/tables/F4_continuity.csv.
+vg <- A$visit_gap
+vgdf <- data.frame(metric = c("Median interval between FKRTL visits (days)", "% intervals > 365 days (long gap)"), value = c(fmt(vg$median_gap), paste0(vg$pct_gap_gt365, "%")))
+addXL("F4_continuity", vgdf)
+showtab(data.frame(Measure = c("Median interval between hospital claims (days)", "Intervals longer than 365 days (%)"), Value = vgdf$value))
+```
+
+*Note.* The intervals are positive intervals between claims of the same patient with a neurodegenerative code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Other conditions {#sec-rq6-comorb}
+
+**Hypertension and stroke accompany the neurodegenerative diseases most often in the claims.** Among the `r N$n_hosp_pts$text` patients with a hospital claim, `r N$com_ht$text` carry a code of hypertension, `r N$com_stroke$text` a code of stroke, `r N$com_dm$text` a code of diabetes and `r N$com_ihd$text` a code of ischaemic heart disease (@fig-comorb). Heart failure (`r N$com_hf$text`), chronic obstructive pulmonary disease (`r N$com_copd$text`), chronic kidney disease (`r N$com_ckd$text`) and depression (`r N$com_dep$text`) follow. Of the patients with a hospital claim, `r N$cnt0$text` have none of five conditions, `r N$cnt1$text` have one, `r N$cnt2$text` have two and `r N$cnt3$text` have three or more (@tbl-comorb-count). The three-or-more group is an upper bound because the extraction counted a patient without a decided condition as a patient with three or more. The shares are lower bounds for 2015 to 2018, when the admission diagnosis field was empty in many claims (@sec-data-checks). The denominator for the shares includes only the `r N$n_hosp_pts$text` patients with a hospital claim out of all `r N$n_pat$text` patients.
+
+```{r}
+#| label: fig-comorb
+#| fig-cap: "**Hypertension and stroke accompany more than half of the patients with a hospital claim.** Unit: per cent of the patients with a hospital claim who carry the code of the condition in the admission diagnosis or in the list of secondary diagnoses of a hospital claim, 2015-2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3.4
+# Conditions of the patients. Reads A$comorbid (shares over the patients with a hospital claim, R/03_corrections.R); writes outputs/tables/G1_comorbidity.csv.
+addXL("G1_comorbidity", A$comorbid)
+cm <- A$comorbid |> mutate(komorbid=fct_reorder(komorbid, n_pts))
+addXL("G1_comorbidity", A$comorbid)
+ggplot(cm, aes(pct, komorbid)) + geom_col(fill=NAVY, width=.66) +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-0.1, size=3.9, color=NAVY, fontface="bold") +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(title="Comorbidities of neurodegenerative patients (FKL15A + SDX)",
+       subtitle="Unit: unique patients. Hypertension, stroke & diabetes prominent (vascular pathway to dementia).",
+       x="% of patients with a hospital claim", y=NULL, caption=CAP) + th()
+```
+
+```{r}
+#| label: tbl-comorb-count
+#| tbl-cap: "Number of conditions of the patients with a hospital claim. Unit: patients in the sample"
+# Number of conditions (hypertension, diabetes, stroke, ischaemic heart disease, depression). Reads A$comorbid_count; writes outputs/tables/G2_comorbid_count.csv.
+addXL("G2_comorbid_count", A$comorbid_count)
+showtab(A$comorbid_count |> mutate(pct = round(pct, 1)), lab = c(n_komorbid = "Number of conditions", n_pts = "Patients (sample)", pct = "Share (%)"), cols = "n_pts") |> gt::fmt_number(columns = pct, decimals = 1)
+```
+
+*Note.* The count includes hypertension, diabetes, stroke, ischaemic heart disease and depression, and excludes heart failure, chronic kidney disease and chronic obstructive pulmonary disease. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.

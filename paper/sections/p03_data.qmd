@@ -1,0 +1,39 @@
+# Data {#sec-data}
+
+## Source: the BPJS Kesehatan Sample Data {#sec-data-source}
+
+The analysis uses the regular sample of the BPJS Kesehatan Sample Data for 2015 to 2024. The regular sample is a household sample of `r N$n_members$text` members of *Jaminan Kesehatan Nasional* (JKN) and uses a weight (PSTV15) to project each member to the national membership. The sample's weighted membership of `r N$w_members$text` million exceeds the national membership of `r N$djsn24$text` million reported for 2024 by the National Social Security Council (DJSN), a difference of `r N$mem_excess$text`. The four parts of the sample used in the paper are the membership file, hospital claims (FKRTL), primary-care claims (FKTP) and the amount of each hospital claim.
+
+Annual rates per 100,000 members use each year's national membership from DJSN as the denominator, while rates by membership segment, island and province use the sample's weighted membership (@sec-methods-rates). Only the rates by membership segment, island and province therefore draw both numerator and denominator from the sample frame.
+
+## Cohort and case definition {#sec-data-cohort}
+
+A patient is a member with at least one claim from 2015 to 2024 with a code for Parkinson's disease, dementia or another degenerative disease of the nervous system in any hospital diagnosis field or the primary-care diagnosis field. The hospital fields are the admission diagnosis (FKL15A), the main diagnosis fields (FKL16, FKL17A and FKL18) and the list of secondary diagnoses (SDX). The primary-care field is FKP15. The admission diagnosis field is empty in every hospital claim from 2015 and 2016, so using only the admission diagnosis to define a case would lose two years of the series (@sec-data-checks). The cohort holds `r N$n_pat$text` patients in the sample, representing `r N$wt_pat$text` weighted patients over the ten years (@tbl-cohort).
+
+## Definitions and measures {#sec-data-defs}
+
+The paper counts patients, claims and admissions. Each exhibit names the unit.
+
+**Diagnostic groups.** The analysis uses the International Classification of Diseases, tenth revision (ICD-10), to define three groups covering Parkinson's disease (ICD-10 G20 to G22), Alzheimer's disease and dementia (G30 and F00 to F03) and other degenerative diseases (G23, G31 and G32). A patient's group is the first in the listed order with a matching code in any of the patient's claims, so a patient with codes for both Parkinson's disease and dementia enters the Parkinson's disease group, and the group of dementia therefore includes patients with dementia and without a Parkinson's disease code. The first code in the order FKL15A, FKL17A, FKL16, FKL18 and SDX determines the claim's group.
+
+**Patients served.** The number of patients served in a year counts each patient once, using the patient's weight. The cumulative number counts each patient once over the ten years. The served rate gives a year's weighted patients per 100,000 members of the same year.
+
+**First claim and age.** The patient's earliest dated claim defines the setting of the first claim, with ties ordered as primary care, hospital outpatient care, then admission. The age at the first recorded diagnosis is the year of the first claim minus the year of birth. Age groups use the patient's age in the year of the first claim.
+
+**Hospital care.** An admission is an inpatient hospital claim. Length of stay is the discharge date minus the admission date, with only results between 0 and 365 days retained. Case fatality is the share of admissions with death recorded as the discharge status. A recorded death is a death year in the membership file (PSTV18), and the sample records the death year from 2017.
+
+**Conditions.** A patient with a hospital claim counts as having a condition if any hospital claim for the patient carries the code in the admission diagnosis or the list of secondary diagnoses. The eight conditions are hypertension (I10 to I15), diabetes (E10 to E14), stroke (I60 to I69), ischaemic heart disease (I20 to I25), heart failure (I50), depression (F32 and F33), chronic kidney disease (N17 to N19) and chronic obstructive pulmonary disease (J40 to J44). The count of conditions covers the first five of the conditions that the list gives, in the order hypertension, diabetes, stroke, ischaemic heart disease and depression.
+
+**Referral and geography.** The referral link is the referring primary-care facility code in the hospital claim (FKP02), and the referrer type is a hospital-claim code (FKL28). Referral geography compares the patient's district and province with the referring facility's district and province. The registered facility is the primary-care facility where the member is registered. Referral, registration and condition tables count all hospital claims of the patients, regardless of diagnosis, while setting, ownership, length of stay, case fatality, continuity and cost tables count only claims with a neurodegenerative code.
+
+**Spending.** The paper prices each claim at the verified amount (FKL48), as verified by BPJS Kesehatan, and excludes the hospital's claimed amount (FKL47). Cost tables include claims with a verified amount above zero. Amounts are in nominal rupiah.
+
+## What the data checks found {#sec-data-checks}
+
+**The admission diagnosis field is empty in the early years.** The field was empty in all `r N$na15_2015_rows$text` claims in 2015, all `r N$na15_2016_rows$text` claims in 2016, `r N$na15_2017$text` of 2017 claims and `r N$na15_2018$text` of 2018 claims, while every claim from 2019 had an entry. The case definition therefore uses all diagnosis fields. Tables based only on the admission diagnosis and secondary diagnoses, including the conditions table, give a lower bound for years before 2019.
+
+**Adjacent codes are left out of the cohort.** Among the `r N$n_any_fkrtl$text` members with a hospital claim, `r N$n_r41$text` members carried a code of cognitive symptoms without a formal diagnosis (R41) and `r N$n_f05$text` members carried a code of delirium (F05); the cohort leaves both groups out unless a claim of the member also carries a neurodegenerative code. The size of the group with R41 shows that many cognitive complaints reach a claim without a formal diagnosis.
+
+**Some patients have no membership record.** In the patient table, `r N$n_nomember$text` patients, or `r N$wt_nomember$text` of the weighted patients, have no membership record. The patients' sex, age, segment and province are unknown, so tables by sex, age, segment and province exclude the patients without a membership record.
+
+**The weights differ from the national membership.** The sample's weighted membership is `r N$mem_excess$text` above the membership DJSN reported for 2024. Annual rates use the DJSN denominator and rates by segment and province use the sample's weighted membership, and the two kinds of rate therefore have different denominators.

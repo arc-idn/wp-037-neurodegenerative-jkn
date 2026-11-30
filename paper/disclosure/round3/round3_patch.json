@@ -1,0 +1,55 @@
+{
+"paper": 37,
+"figures": 20,
+"figure_edits": {},
+"text_edits": [
+[
+"ther” contains 33,980 claims with a mean of IDR ",
+" while the group of long-term mechanical ventila",
+"202,169 (<a href=\"#tbl-cbg\" class=\"quarto-xref\">Table 25</a>),",
+128
+],
+[
+"an 10 claims at a far higher cost for each claim",
+". Stroke with moderate infarct and mental disord",
+"",
+128
+],
+[
+"farct and mental disorders also appear among the",
+" largest groups, so the claims of patients with ",
+"",
+128
+],
+[
+"efa1-69ba-4598-a22c-09a6ac19f8ca\">\nTable 25. The",
+" INA-CBG groups with the highest verified amount",
+"",
+128
+],
+[
+"l claims in the sample and IDR billion, weighted",
+".</figcaption>\n<div aria-describedby=\"tbl-cbg-ca",
+". Groups with fewer than 10 claims are not shown",
+512
+],
+[
+"riped\" headers=\"mean_cost\">7,809,927</td>\n</tr>\n",
+"<tr class=\"even\">\n<td class=\"gt_row gt_left gt_s",
+"",
+1024
+],
+[
+"riped\" headers=\"mean_cost\">1,064,560</td>\n</tr>\n",
+"<tr class=\"even\">\n<td class=\"gt_row gt_left gt_s",
+"",
+1024
+],
+[
+" gt_striped\" headers=\"mean_cost\">6,524,686</td>\n",
+"</tr>\n<tr class=\"even\">\n<td class=\"gt_row gt_lef",
+"",
+1024
+]
+]
+}

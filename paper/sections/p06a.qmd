@@ -1,0 +1,188 @@
+# Results {#sec-results}
+
+## Findings at a glance {#sec-overview}
+
+**National Health Insurance (JKN) served `r N$y24$text` weighted patients with Parkinson's disease or dementia in 2024. The served rate was `r N$rate24$text` per 100,000 members, against `r N$rate15$text` in 2015.** The ten-year cohort comprised `r N$n_pat$text` patients in the sample, representing `r N$wt_pat$text` weighted patients (@tbl-headline). Of the weighted patients, `r N$cov_fkrtl_only$text` were seen only in hospital, `r N$cov_fktp_only$text` only in primary care and `r N$cov_both$text` at both levels. An admission was the first recorded claim for `r N$inp_first$text` of the weighted patients. The weighted ten-year count of patients with dementia equalled about `r N$capture$text` per cent of the illustrative external estimate of 1.2 million people with dementia. The ten-year rate was `r N$dem_elder$text` patients with dementia per 100,000 members aged 60 years and over. The verified amount for hospital claims over ten years was IDR `r N$cost_all$text` billion. The ten-year served rate in segments that are not subsidised was `r N$icl_ratio$text` times the rate in subsidised segments.
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the paper"
+# Headline table: the main figure of each research question. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Indicator = c("Patients served in 2024 and in 2015 (weighted)", "Served rate per 100,000 JKN members, 2024 and 2015",
+                "Patients of the cohort, 2015 to 2024 (sample and weighted)", "Patients aged 60 years or older: share of the patients and share of the members",
+                "Patients seen in hospital only, in primary care only and at both levels (weighted)", "Patients whose first recorded claim is an admission (weighted)",
+                "Weighted patients with dementia, 2015 to 2024, and share of the external estimate of 1.2 million",
+                "Patients with dementia per 100,000 members aged 60 years and over, ten years",
+                "Patients with an admission: Parkinson's disease, dementia and other degenerative diseases",
+                "Case fatality of admissions, and recorded deaths among the patients of the sample",
+                "Verified amount of hospital claims in 2024 and from 2015 to 2024",
+                "Share of the verified amount held by the 10 per cent of patients with the highest spending, and by admissions",
+                "Ten-year served rate per 100,000 members: segments not subsidised against subsidised segments",
+                "Ten-year served rate per 100,000 members: highest and lowest province"),
+  Value = c(paste0(N$y24$text, " and ", N$y15$text), paste0(N$rate24$text, " and ", N$rate15$text), paste0(N$n_pat$text, " and ", N$wt_pat$text),
+            paste0(N$old60$text, " and ", N$old60_mem$text),
+            paste0(N$cov_fkrtl_only$text, ", ", N$cov_fktp_only$text, " and ", N$cov_both$text), N$inp_first$text,
+            paste0(N$dem_cum$text, " and ", N$capture$text, "%"), N$dem_elder$text,
+            paste0(N$adm_pd$text, ", ", N$adm_dem$text, " and ", N$adm_oth$text), paste0(N$cfr_all$text, " and ", N$deaths_rec$text),
+            paste0("IDR ", N$cost24$text, " billion and IDR ", N$cost_all$text, " billion"), paste0(N$top10$text, " and ", N$inp_cost_share$text),
+            paste0(N$icl_nonpbi$text, " against ", N$icl_pbi$text, " (ratio ", N$icl_ratio$text, ")"),
+            paste0(N$prov_hi_name$text, " ", N$prov_hi$text, " and ", N$prov_lo_name$text, " ", N$prov_lo$text)),
+  check.names = FALSE))
+```
+
+*Note.* Patient counts include each person once per year or once in the cohort. PSTV15 is the weight. Hospital claim amounts are nominal verified amounts (FKL48). The external estimate of 1.2 million people is illustrative (@sec-methods-gap). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; ARC analysis.
+
+## RQ1: How many patients does JKN serve, and how has the number changed? {#sec-rq1}
+
+### The patients counted {#sec-rq1-cohort}
+
+**The cohort includes `r N$n_pat$text` patients in the sample, identified through diagnosis fields in hospital and primary-care claims.** Of the `r N$n_members$text` National Health Insurance (JKN) members in the sample, `r N$n_any_fkrtl$text` had a hospital claim during the ten years. A neurodegenerative code appeared in a hospital claim for `r N$n_fkrtl_pts$text` patients and in a primary-care claim for `r N$n_fktp_pts$text` patients (@tbl-cohort). Both levels recorded a neurodegenerative code for `r N$n_both$text` patients. The cohort of `r N$n_pat$text` patients represents `r N$wt_pat$text` weighted patients.
+
+```{r}
+#| label: tbl-cohort
+#| tbl-cap: "Selection of the cohort, from the members of the sample to the patients. Unit: patients in the sample"
+# Cohort flow from the members of the sample to the analytic cohort. Reads A$cohort_flow; writes outputs/tables/F1_cohort_flow.csv.
+cf <- A$cohort_flow
+flow <- data.frame(
+  Step = c("Regular-sample members (denominator)", "Members with at least one hospital claim", "Patients with a neurodegenerative code in a hospital claim",
+           "Of whom: Parkinson's disease (G20-G22)", "Of whom: Alzheimer's disease and dementia (G30, F00-F03)", "Patients with a neurodegenerative code in a primary-care claim",
+           "Analytic cohort (primary care and hospital)"),
+  `Patients (raw sample)` = c(cf$member_cohort, cf$any_fkrtl_claim, cf$neuro_dx_pts, cf$parkinson_pts, cf$dementia_pts, cf$fktp_neuro_pts, cf$analytic_cohort),
+  check.names = FALSE)
+addXL("F1_cohort_flow", setNames(data.frame(step = c("Regular-sample members (denominator)", "Have >=1 FKRTL claim (any)", "FKRTL neurodegenerative patients",
+  "Of whom: Parkinson's (G20-G22)", "Of whom: Alzheimer's/dementia (G30/F00-F03)", "FKTP neurodegenerative patients", "Analytic cohort (FKTP+FKRTL)"), n = flow[[2]]), c("step", "n")))
+gfmt(gt::gt(flow) |> gt::fmt_number(2, decimals = 0, sep_mark = ","))
+```
+
+*Note.* The steps overlap, so the counts do not add up to the cohort. The dementia row counts patients with a dementia code in any hospital claim, whereas the groups in @fig-groups assign patients with codes of both diseases to Parkinson's disease. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Patients served and the served rate {#sec-rq1-rate}
+
+**The served rate rose from `r N$rate15$text` per 100,000 members in 2015 to `r N$rate24$text` in 2024, while the weighted number of patients rose from `r N$y15$text` to `r N$y24$text`.** The served rate rose from `r N$rate16$text` in 2016 to `r N$rate17$text` in 2017 and `r N$rate19$text` in 2019. The rate fell to `r N$rate20$text` in 2020 and stayed at `r N$rate21$text` in 2021, then rose to `r N$rate22$text` in 2022, `r N$rate23$text` in 2023 and `r N$rate24$text` in 2024 (@fig-rate and @fig-count). The weighted number of patients grew `r N$growth_pat$text` fold and the rate grew `r N$growth_rate$text` fold because JKN membership grew `r N$growth_mem$text` fold over the same years.
+
+```{r}
+#| label: fig-rate
+#| fig-cap: "**The served rate nearly tripled from 2015 to 2024.** Unit: weighted unique patients per 100,000 JKN members, by year. The rate is a signal of detection and access, not a prevalence. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; membership from DJSN."
+#| fig-height: 3.4
+# Served rate by year. Reads A$prev_year_total and the DJSN membership of each year; writes outputs/tables/A1_served_prev_per100k.csv.
+pv <- A$prev_year_total |> mutate(rate=per100k(wt_pts,yr))
+addXL("A1_served_prev_per100k", pv)
+ggplot(pv, aes(yr, rate)) +
+  geom_line(color=NAVY, linewidth=1) + geom_point(color=NAVY, size=2.8) +
+  geom_text(aes(label=fmt(rate)), vjust=-0.9, size=3.9, color=NAVY, fontface="bold") +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=-Inf, ymax=Inf, alpha=.07, fill=GREY) +
+  annotate("text", x=2020.5, y=min(pv$rate), label="COVID dip", size=3.9, color=GREY) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(title="JKN-SERVED neurodegenerative prevalence per 100,000 members (detection/access, NOT prevalence)",
+       subtitle="Unit: unique patients/100k. Rise = improving detection + ageing; not evidence of rising true disease.",
+       x=NULL, y="Patients/100k members", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-count
+#| fig-cap: "**The weighted number of patients rose five-fold.** Unit: weighted unique patients by year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15 (national projection)."
+#| fig-height: 3.4
+# Weighted patients by year. Reads A$prev_year_total; writes nothing.
+pv2 <- A$prev_year_total
+ggplot(pv2, aes(yr, wt_pts)) + geom_col(fill=NAVY, width=.66) +
+  geom_text(aes(label=fmt(wt_pts)), vjust=-0.5, size=3.9, color=NAVY) +
+  yrx() + scale_y_continuous(labels=label_number(scale=1e-3, suffix="k"), expand=expansion(mult=c(0,.12))) +
+  labs(title="JKN-served neurodegenerative patients per year (weighted, national projection)",
+       subtitle="Unit: weighted unique patients per year",
+       x=NULL, y="Patients (weighted)", caption=CAP) + th()
+```
+
+**The stable cohort of `r N$stable_n$text` patients keeps a rate of 2 to 3 per 100,000 members in every year.** The stable cohort includes patients with a first claim in 2015 or 2016 and a last claim in 2023 or 2024. In every year, the weighted count stays between `r N$stable_min$text` and `r N$stable_max$text` patients (@fig-stable). The cohort is small and has no new entrants by construction, so the flat line shows steady recording among patients who stay in care, but not whether recognition grew.
+
+```{r}
+#| label: fig-stable
+#| fig-cap: "**The stable cohort stays flat.** Unit: weighted unique patients per 100,000 members, for patients first recorded in 2015 or 2016 and last recorded in 2023 or 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.2
+# Stable cohort by year. Reads A$stable_prev; writes outputs/tables/A2_stable_cohort.csv.
+stab <- A$stable_prev |> mutate(rate=per100k(wt_pts,yr))
+addXL("A2_stable_cohort", stab)
+ggplot(stab, aes(yr, rate)) + geom_line(color=NAVY, linewidth=1) + geom_point(color=NAVY, size=2.2) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(title=sprintf("Stable-cohort prevalence (entered <=2016 & retained >=2023; N=%s) per 100k", fmt(A$stable_n)),
+       subtitle="Unit: unique patients/100k. Fixed cohort = accrual check; a similar shape = the main trend is not an accrual artefact.",
+       x=NULL, y="Patients/100k", caption=CAP) + th()
+```
+
+### The three diagnostic groups {#sec-rq1-groups}
+
+**Parkinson's disease accounts for `r N$g_pd$text` of the weighted patients, dementia for `r N$g_dem$text` and the other degenerative diseases for `r N$g_oth$text`.** The sample counts `r N$g_pd_raw$text` patients with Parkinson's disease, `r N$g_dem_raw$text` with dementia and `r N$g_oth_raw$text` with other degenerative diseases (@fig-groups). From 2015 to 2024, the served rate per 100,000 members rose from `r N$r_pd15$text` to `r N$r_pd24$text` for Parkinson's disease, from `r N$r_dem15$text` to `r N$r_dem24$text` for dementia and from `r N$r_oth15$text` to `r N$r_oth24$text` for other degenerative diseases (@fig-group-trend). The 2020 dip came from the dementia rate falling from `r N$r_dem19$text` in 2019 to `r N$r_dem20$text` in 2020, whereas the Parkinson's disease rate stayed at `r N$r_pd20$text`.
+
+```{r}
+#| label: fig-groups
+#| fig-cap: "**Parkinson's disease and dementia are the two main groups.** Unit: weighted unique patients by diagnostic group, 2015-2024; a patient with codes of both diseases counts in Parkinson's disease. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3
+# Diagnostic groups. Reads A$strata_patient; writes outputs/tables/A2_diagnostic_subgroups.csv.
+sp <- A$strata_patient |> mutate(grp=fct_reorder(grp, weighted))
+addXL("A2_diagnostic_subgroups", sp)
+ggplot(sp, aes(weighted, grp, fill=grp)) + geom_col(width=.66, show.legend=FALSE) +
+  geom_text(aes(label=paste0(fmt(weighted)," (",pct_w,"%)")), hjust=-0.03, size=3.9, color=NAVY) +
+  scale_fill_manual(values=setNames(COLS7[1:3], levels(sp$grp))) +
+  scale_x_continuous(labels=label_number(scale=1e-3, suffix="k"), expand=expansion(mult=c(0,.42))) +
+  labs(title="Served neurodegenerative diagnostic subgroups (clinical priority)",
+       subtitle="Unit: weighted unique patients. Parkinson's & dementia are the two main subgroups.",
+       x="Patients (weighted)", y=NULL, caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-group-trend
+#| fig-cap: "**The rate rose in every group, and dementia fell in 2020.** Unit: weighted unique patients per 100,000 JKN members, by diagnostic group and year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; membership from DJSN."
+#| fig-height: 3.8
+# Served rate by diagnostic group and year. Reads A$prev_year_grp; writes outputs/tables/A2b_subgroup_trend.csv.
+pg <- A$prev_year_grp |> mutate(rate=per100k(wt_pts,yr))
+addXL("A2b_subgroup_trend", pg)
+ggplot(pg, aes(yr, rate, color=grp)) + geom_line(linewidth=1) + geom_point(size=2) +
+  scale_color_manual(values=setNames(COLS7[1:3], levels(factor(pg$grp))), name=NULL) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(title="Served prevalence per 100k by subgroup (Parkinson's / dementia / other degenerative)",
+       subtitle="Unit: unique patients/100k. Detection/access by subgroup; dementia is the most under-detected relative to true burden.",
+       x=NULL, y="Patients/100k members", caption=CAP) + th() + theme(legend.position="bottom") + guides(color=guide_legend(nrow=3))
+```
+
+**H1 holds in the claims: the served rate rose and the stable cohort did not.** The rise in the served rate is consistent with population ageing, wider coverage and better recording, and the claims cannot separate the three causes.
+
+## RQ2: Who are the patients? {#sec-rq2}
+
+**Patients are much older than JKN members, and the shares of men and women match the shares among members.** Patients aged 60 years or older make up `r N$old60$text` of weighted patients versus `r N$old60_mem$text` of National Health Insurance (JKN) members. Patient and member shares are `r N$u18$text` versus `r N$u18_mem$text` for ages under 18 years and `r N$a1839$text` versus `r N$a1839_mem$text` for ages 18 to 39 years (@tbl-char). Men make up `r N$male$text` of patients and `r N$male_mem$text` of members. The pyramid shows the same pattern, with `r N$pyr_m60$text` men and `r N$pyr_f60$text` women aged 60 years or older (@fig-pyramid). The profiles of primary-care and hospital patients are similar, with `r N$old60_fktp$text` of primary-care patients and `r N$old60_fkrtl$text` of hospital patients aged 60 years or older.
+
+```{r}
+#| label: tbl-char
+#| tbl-cap: "Characteristics of the patients and of the members of JKN. Unit: per cent of the column, weighted"
+# Characteristics of the patients (primary care, hospital, all) against the members of JKN. Reads A$table1 and A$table1_n; writes outputs/tables/Table1_characteristics.csv.
+t1 <- A$table1
+addXL("Table1_characteristics", t1)
+gfmt(gt::gt(relab(t1), groupname_col = "char") |>
+  gt::cols_label(level = "Characteristic", FKTP = "Primary care", FKRTL = "Hospital", Overall = "All patients", GeneralPop = "Members of JKN") |>
+  gt::fmt_number(columns = c(FKTP, FKRTL, Overall, GeneralPop), decimals = 1) |>
+  gt::sub_missing(columns = everything(), missing_text = "-"))
+```
+
+*Note.* The weighted patient counts are `r N$wt_fktp$text` in primary care, `r N$wt_fkrtl$text` in hospital and `r N$wt_pat$text` overall (the two levels overlap). The weighted member count is `r N$wt_genpop$text`. A patient with codes of both Parkinson's disease and dementia counts in Parkinson's disease. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**Older men and women dominate the patients.** Unit: weighted unique patients by age group and sex; the age is the age in the year of the first claim. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.6
+# Age and sex of the patients. Reads the patient table pt; writes outputs/tables/A3_age_sex.csv.
+asx <- pt |> filter(!is.na(age_kat), sex_lab %in% c("Laki-laki","Perempuan","Male","Female")) |>
+  count(age_kat, sex_lab, wt=w, name="wt")
+addXL("A3_age_sex", asx)
+asx <- asx |> mutate(wt2=ifelse(grepl("^L|^Male",sex_lab), -wt, wt))
+ggplot(asx, aes(wt2, age_kat, fill=sex_lab)) + geom_col(width=.7) +
+  scale_fill_manual(values=setNames(c(NAVY,GOLD), c("Male","Female")), name=NULL) +
+  scale_x_continuous(labels=function(x) fmt(abs(x))) +
+  labs(title="Age-sex structure of served neurodegenerative patients (elderly-dominant)",
+       subtitle="Unit: weighted unique patients",
+       x="Patients (weighted)", y=NULL, caption=CAP) + th()
+```
+
+**Segments paying their own contributions are over-represented, and the subsidised segments are under-represented.** Non-workers make up `r N$seg_nw$text` of patients and `r N$seg_nw_mem$text` of members, and self-paying members make up `r N$seg_pbpu$text` of patients and `r N$seg_pbpu_mem$text` of members. PBI APBN accounts for `r N$seg_apbn$text` of patients and `r N$seg_apbn_mem$text` of members, and PBI APBD accounts for `r N$seg_apbd$text` of patients and `r N$seg_apbd_mem$text` of members (@tbl-char). Ward class I accounts for `r N$cls1$text` of patients versus `r N$cls1_mem$text` of members, while ward class III accounts for `r N$cls3$text` versus `r N$cls3_mem$text`. @sec-rq8 compares segments using the representation index and formal measures of inequality.
+
+**Other degenerative diseases are more frequent in hospital than in primary care.** Patients with other degenerative diseases account for `r N$oth_fkrtl$text` of hospital patients, compared with `r N$oth_fktp$text` of primary-care patients (@tbl-char).
+
+**H2 holds in the claims for age and sex.** The share aged 60 years or older is `r N$old60_ratio$text` times as high among patients as among members, and the share of men differs by `r N$male_diff$text` percentage points between patients and members. The similar sex distributions of patients and members may reflect offsetting differences in the sex ratios of the two diseases [@gbd2016pd; @nichols2022]. The claims cannot test whether the differences offset because the tables do not show group shares for the two diseases by sex.

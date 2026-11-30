@@ -1,0 +1,29 @@
+# Methods {#sec-methods}
+
+## Design and outcomes {#sec-methods-design}
+
+The paper presents a descriptive analysis of 2015 to 2024 claims from a sample of *Jaminan Kesehatan Nasional* (JKN) members. Each exhibit caption states the unit. The outcomes follow the eight research questions and cover the number of patients served and the served rate, patient profile and geography, first-claim setting and referral link, the share of expected dementia recorded in claims, hospital care and length of stay, deaths and conditions, the verified amount, and equity in the served rate across segments and provinces. The paper reports weighted estimates without confidence intervals. A sample count appears beside the weighted count where the sample count helps interpretation.
+
+## Weights and rates {#sec-methods-rates}
+
+Every weighted count uses the patient or claim weight (PSTV15). The patient weight is the highest weight among the patient's claims, and the claim weight is the PSTV15 value recorded on the claim. The annual served rate gives the year's weighted patients per 100,000 members of the national membership reported for the same year by the National Social Security Council (DJSN). The ten-year served rate by segment, island and province gives weighted patients over the ten years per 100,000 weighted members of the sample. The rate for people aged 60 years and over divides weighted patients aged 60 years and over by weighted members aged 60 to 110 years in 2024, with patient age measured in the year of the first claim. The representation index divides a group's share among patients by the group's share among members. A value above 1 means the group accounts for a higher share of patients than of members.
+
+## The stable cohort {#sec-methods-stable}
+
+The stable cohort includes patients with a first claim in 2015 or 2016 and a last claim in 2023 or 2024. The cohort has no new entrants after 2016 by construction, so the cohort shows the recording of patients who stay in care and cannot show growth in recognition. The paper uses the stable cohort to check patient accrual and draws no trend from the cohort.
+
+## The share of the expected dementia that the claims record {#sec-methods-gap}
+
+The share compares weighted patients in the group of dementia over the ten years with an external estimate of the number of people with dementia in Indonesia. The benchmark is about 1.2 million people, and the estimate has been attributed to Alzheimer's Disease International and the Ministry of Health. The paper has not rechecked the source. The paper treats the benchmark as illustrative, because the count of the claims is cumulative over ten years and the benchmark refers to one point in time. A second comparison sets the ten-year rate of dementia per 100,000 members aged 60 years and over against the prevalence of 5 to 7 per cent reported for the same age group in a systematic review [@prince2013].
+
+## Equity measures {#sec-methods-equity}
+
+The analysis uses three measures of equality in the ten-year served rate. The representation index compares the profiles of patients and members. The inverse care ratio is the rate for segments that are not subsidised divided by the rate for subsidised segments (PBI APBN and PBI APBD), after Tudor Hart [@hart1971]. The concentration index measures the rate gradient across the five membership segments, ranked from subsidised upward in the order PBI APBN, PBI APBD, PBPU, PPU and non-worker. The index takes the form of Kakwani, a concentration index divided by the mean of the rate [@wagstaff1991; @kakwani1997]. The ranking is limited to a proxy for the ability to pay because claims carry no household wealth data. A concentration index above zero means the served rate is higher in higher-ranked segments. Province maps show only provinces with at least 30 patients in the sample, and the table of dementia by province shows only provinces with at least 10 patients in the sample.
+
+## Spending on the verified amount {#sec-methods-cost}
+
+Every amount in the paper is the verified amount of the hospital claim (FKL48), summed with the weight of the claim. The cost tables use hospital claims with a neurodegenerative code. The mean amount per claim is unweighted; the concentration table ranks patients by the verified amount of all claims of each patient, and INA-CBG groups come from the code on the hospital claim. The sample lacks amounts for primary-care claims, so spending covers only hospital claims and excludes family spending, long-term care and medicines outside JKN.
+
+## Assumptions, checks and software {#sec-methods-checks}
+
+Four assumptions guide interpretation of the Results. The first assumes a claim with a code records a diagnosed patient, so the cohort counts diagnosed patients recorded in claims and leaves the total number of people with the disease undetermined. The second uses membership segment as a proxy to rank ability to pay. The third assumes the sample weights project only to JKN members, with Indonesia's population outside the scope of the projection. The fourth assumption is that a patient's first claim in the sample is the first recorded claim, not the first contact with the disease, because the sample begins in 2015 and records only claims that reach JKN. The sums and arithmetic in every table were checked. The analysis used R.

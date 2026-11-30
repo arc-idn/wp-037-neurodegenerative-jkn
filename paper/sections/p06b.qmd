@@ -1,0 +1,163 @@
+## RQ3: Where do the patients live, and where are the patients registered? {#sec-rq3}
+
+**Java holds `r N$isl_java$text` of the weighted patients against `r N$isl_java_mem$text` of the members, and the three provinces of Central, West and East Java together hold `r N$jawa3$text`.** The sample counts `r N$isl_java_raw$text` patients on Java (@fig-island). Sumatra has `r N$isl_sum$text` of patients versus `r N$isl_sum_mem$text` of members, while Maluku and Papua together have `r N$isl_mp$text` versus `r N$isl_mp_mem$text`. Central Java accounts for `r N$prov1$text` of weighted patients, West Java `r N$prov2$text`, East Java `r N$prov3$text` and DKI Jakarta `r N$prov4$text` (@tbl-prov). Island shares of patients depend on island membership size. @sec-rq8 converts the counts into rates.
+
+```{r}
+#| label: fig-island
+#| fig-cap: "**Java holds nearly two thirds of the patients.** Unit: weighted unique patients by island of residence, 2015-2024; the label gives the share of the weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3
+# Patients by island. Reads A$geo_island; writes outputs/tables/A4_geo_island.csv (the table of the figure is @tbl-app-island).
+addXL("A4_geo_island", A$geo_island)
+gi <- A$geo_island |> mutate(island=fct_reorder(island, wt_pts))
+ggplot(gi, aes(wt_pts, island, fill=island)) + geom_col(show.legend=FALSE, width=.7) +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-0.1, size=3.9, color=NAVY) +
+  scale_fill_manual(values=setNames(ifelse(levels(gi$island) %in% c("Unknown","Tidak diketahui"), GREY, rep(COLS7, length.out=nlevels(gi$island))), levels(gi$island))) +
+  scale_x_continuous(labels=label_number(scale=1e-3,suffix="k"), expand=expansion(mult=c(0,.14))) +
+  labs(title="Neurodegenerative patients by island of residence (served; detection/access)",
+       x="Patients (weighted)", y=NULL, caption=CAP) + th()
+```
+
+```{r}
+#| label: tbl-prov
+#| tbl-cap: "The twelve provinces with the most patients. Unit: patients in the sample and weighted patients"
+# Twelve provinces with the most weighted patients. Reads A$geo_prov; writes outputs/tables/A4_geo_prov.csv.
+gp <- A$geo_prov |> filter(prov_name != "Unknown") |> head(12) |> select(prov_name, island, raw_pts, wt_pts, pct)
+addXL("A4_geo_prov", gp)
+showtab(gp |> mutate(pct = round(pct, 1)), lab = c(prov_name = "Province", island = "Island", raw_pts = "Patients (sample)", wt_pts = "Patients (weighted)", pct = "Share of weighted patients (%)"), cols = c("raw_pts", "wt_pts")) |>
+  gt::fmt_number(columns = pct, decimals = 1)
+```
+
+*Note.* Shares use all weighted patients as the denominator, including the `r N$wt_nomember$text` without a province. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The registered facility lies in the province of residence for `r N$reg_prov$text` of the membership records of the patients and in the district of residence for `r N$reg_dist$text`.** Both shares use `r N$reg_n$text` membership records of the patients, one per patient and year in the membership file (@tbl-registration). Among provinces with at least 50 records, the share registered in the same district was lowest in Papua Barat (`r N$reg_pb$text`), Banten (`r N$reg_banten$text`), Kepulauan Riau (`r N$reg_kepri$text`) and DKI Jakarta (`r N$reg_dki$text`). The `r N$reg_c99$text` records with a code absent from the province list show 0 per cent registered in the same district (@tbl-registration-prov). Residents of large metropolitan areas probably register with facilities across district borders, but the claims cannot confirm the pattern.
+
+```{r}
+#| label: tbl-registration
+#| tbl-cap: "Residence and registered facility of the patients. Unit: membership records of the patients"
+# Residence against the registered facility. Reads A$mf_geo; writes outputs/tables/E1_member_facility.csv.
+mf <- A$mf_geo
+mfdf <- data.frame(metric = c("Neurodegenerative members (geo recorded)", "% registered facility same province", "% registered facility same district"),
+                   value = c(fmt(mf$tot), paste0(mf$same_prov, "%"), paste0(mf$same_kab, "%")))
+addXL("E1_member_facility", mfdf)
+showtab(data.frame(Measure = c("Membership records of the patients with a recorded residence and facility", "Registered facility in the province of residence (%)", "Registered facility in the district of residence (%)"),
+                   Value = mfdf$value), name = NULL)
+```
+
+*Note.* The membership file holds one record for each patient and year, so the count is a count of records. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-registration-prov
+#| tbl-cap: "The ten provinces with the lowest share of registered facilities in the district of residence. Unit: membership records of the patients"
+# Provinces with the lowest share of registered facilities in the district of residence (at least 50 records). Reads A$mf_geo_prov and the province names of A$geo_prov; writes outputs/tables/E2_out_of_district.csv.
+mfp <- A$mf_geo_prov |> arrange(pct_same_kab) |> head(10)
+addXL("E2_out_of_district", mfp)
+nm <- setNames(A$geo_prov$prov_name, A$geo_prov$prov)
+mfp$Province <- ifelse(is.na(nm[as.character(mfp$prov)]), paste0("Code ", mfp$prov, " (not in the province list)"), nm[as.character(mfp$prov)])
+showtab(mfp |> select(Province, members, pct_same_kab), lab = c(members = "Membership records", pct_same_kab = "Registered in the district of residence (%)"), cols = "members") |>
+  gt::fmt_number(columns = pct_same_kab, decimals = 1)
+```
+
+*Note.* The table excludes provinces with fewer than 50 records. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ4: How do the patients reach care, and where is the first claim recorded? {#sec-rq4}
+
+**Hospitals record most patients: `r N$cov_fkrtl_only$text` of the weighted patients were seen only in hospital, `r N$cov_fktp_only$text` only in primary care and `r N$cov_both$text` at both levels.** The sample counts `r N$cov_fkrtl_only_raw$text`, `r N$cov_fktp_only_raw$text` and `r N$cov_both_raw$text` patients in the three groups (@fig-coverage). Primary care recorded `r N$fktp_claims$text` claims with a neurodegenerative code for `r N$n_fktp_pts$text` patients. Of primary-care claims with a neurodegenerative code, `r N$fktp_pd$text` carry a code of Parkinson's disease, `r N$fktp_dem$text` a code of dementia and `r N$fktp_oth$text` a code of another degenerative disease (@tbl-fktp-dx). Hospital claims with a neurodegenerative code total `r N$hosp_claims$text`, `r N$hosp_ratio$text` times the number in primary care.
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "**Two of every three patients are seen in hospital only.** Unit: weighted unique patients by the level of care in which the patient has a claim, 2015-2024; the label gives the share of the weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 2.8
+# Level of care. Reads A$coverage; writes outputs/tables/B2_coverage.csv (the table of the figure is @tbl-app-coverage).
+addXL("B2_coverage", A$coverage |> select(grpc, raw, wt, pct))
+cov <- A$coverage |> mutate(grpc=fct_reorder(grpc, wt))
+ggplot(cov, aes(wt, grpc, fill=grpc)) + geom_col(show.legend=FALSE, width=.66) +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-0.1, size=3.9, color=NAVY) +
+  scale_fill_manual(values=COLS7[1:nrow(cov)]) +
+  scale_x_continuous(labels=label_number(scale=1e-3,suffix="k"), expand=expansion(mult=c(0,.14))) +
+  labs(title="Where neurodegenerative patients are served (FKTP only / FKRTL only / both)",
+       x="Patients (weighted)", y=NULL, caption=CAP) + th()
+```
+
+```{r}
+#| label: tbl-fktp-dx
+#| tbl-cap: "Primary-care claims with a neurodegenerative code, by diagnostic group. Unit: primary-care claims"
+# Primary-care claims by diagnostic group. Reads A$fktp_dx; writes outputs/tables/B1_fktp_dx.csv. The counts are claims, not patients.
+fd <- A$fktp_dx |> filter(!is.na(grp)) |> select(grp, raw, wt) |> arrange(desc(wt))
+addXL("B1_fktp_dx", fd)
+showtab(fd, lab = c(grp = "Diagnostic group", raw = "Claims (sample)", wt = "Claims (weighted)"))
+```
+
+*Note.* The counts are claims and not patients, because the sample holds `r N$n_fktp_pts$text` patients with such a claim and the table counts `r N$fktp_claims$text` claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**An admission is the first recorded claim for `r N$inp_first$text` of the weighted patients, and a hospital outpatient visit is the first claim for `r N$out_first$text`.** Primary care is the first recorded setting for `r N$fktp_first$text` of weighted patients (@fig-first). The first claim is not the first contact with the disease, because the sample begins in 2015, so a patient in care before 2015 appears at a later setting. At the first recorded diagnosis, the median age is `r N$agedx_pd$text` years for Parkinson's disease, `r N$agedx_dem$text` years for dementia and `r N$agedx_oth$text` years for other degenerative diseases (@tbl-agedx).
+
+```{r}
+#| label: fig-first
+#| fig-cap: "**Hospital outpatient clinics record the first claim most often, and about one in five first claims is an admission.** Unit: weighted unique patients by the setting of the earliest claim, 2015-2024; the label gives the share of the weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 2.8
+# Setting of the first claim. Reads A$first_contact; writes outputs/tables/F1_first_contact.csv.
+fc <- A$first_contact |> mutate(first_setting=fct_reorder(first_setting, wt_pts))
+addXL("F1_first_contact", A$first_contact)
+ggplot(fc, aes(wt_pts, first_setting, fill=first_setting)) + geom_col(show.legend=FALSE, width=.66) +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-0.05, size=3.9, color=NAVY) +
+  scale_fill_manual(values=COLS7[1:3]) +
+  scale_x_continuous(labels=label_number(scale=1e-3,suffix="k"), expand=expansion(mult=c(0,.16))) +
+  labs(title="First-contact setting of neurodegenerative patients (late-diagnosis proxy)",
+       subtitle=sprintf("Unit: unique patients. %s%% are first recorded at an INPATIENT admission - a late/crisis-presentation proxy.", A$inpatient_first_pct),
+       x="Patients (weighted)", y=NULL, caption=CAP) + th()
+```
+
+```{r}
+#| label: tbl-agedx
+#| tbl-cap: "Age at the first recorded diagnosis, by diagnostic group. Unit: patients in the sample"
+# Median age and quartiles at the first recorded diagnosis. Reads A$age_at_dx; writes outputs/tables/F1b_age_at_dx.csv.
+ad <- A$age_at_dx |> select(grp, n, median_age_dx, q1, q3)
+addXL("F1b_age_at_dx", ad)
+showtab(ad, lab = c(grp = "Diagnostic group", n = "Patients (sample)", median_age_dx = "Median age (years)", q1 = "First quartile", q3 = "Third quartile"))
+```
+
+*Note.* Age equals the year of the first claim minus the year of birth. The table excludes patients without a membership record. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The referral link from primary care was not recorded before 2018, and from 2019 on the link is recorded in `r N$ref_lo$text` to `r N$ref_hi$text` of the hospital claims of the patients.** The share was `r N$ref15$text` in 2015 and 2016, `r N$ref17$text` in 2017 and `r N$ref18$text` in 2018 (@fig-refrate). The referral tables count all hospital claims of the patients, regardless of diagnosis. Claims with a type of referrer record Puskesmas in `r N$rt_pusk$text`, primary clinics in `r N$rt_clinic$text`, hospitals in `r N$rt_hosp$text` and general practitioners in `r N$rt_gp$text` (@tbl-referrer). The referring facility lies in the patient's district in `r N$rg_same$text` of referred claims, in another district of the same province in `r N$rg_cross$text` and in another province in `r N$rg_prov$text` (@tbl-refgeo).
+
+```{r}
+#| label: fig-refrate
+#| fig-cap: "**The referral link is recorded in most hospital claims once the field is filled.** Unit: per cent of the hospital claims of the patients that carry the code of a referring primary-care facility, 2018-2023, all diagnoses. The field is filled from 2018 onward. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3
+# Referral link by year. Reads A$referral_rate_year; writes outputs/tables/D1_referral_rate.csv (all years).
+rr <- A$referral_rate_year |> filter(yr>=2018, yr<=2023)
+addXL("D1_referral_rate", A$referral_rate_year)
+ggplot(rr, aes(yr, pct_via_fktp)) + geom_col(fill=NAVY, width=.62) +
+  geom_text(aes(label=paste0(pct_via_fktp,"%")), vjust=-0.5, size=3.9, color=NAVY) +
+  scale_x_continuous(breaks=2018:2023, labels=function(x) paste0("'",substr(x,3,4))) +
+  scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.1))) +
+  labs(title="Share of neurodegenerative FKRTL claims with an FKTP referral link (FKP02, 2018-2023)",
+       subtitle="Unit: FKRTL claims. FKP02 populated only ~2018-2023.",
+       x=NULL, y="% via FKTP", caption=CAP) + th()
+```
+
+```{r}
+#| label: tbl-referrer
+#| tbl-cap: "Type of referrer of the hospital claims of the patients. Unit: hospital claims of the patients"
+# Type of referrer. Reads A$referrer_type; writes outputs/tables/D2_referrer.csv.
+rt <- A$referrer_type |> filter(raw >= 30) |> head(8) |> select(perujuk, raw, pct)
+addXL("D2_referrer", rt)
+showtab(rt, lab = c(perujuk = "Referrer", raw = "Claims (sample)", pct = "Share of claims (%)"), cols = "raw") |> gt::fmt_number(columns = pct, decimals = 1)
+```
+
+*Note.* The table excludes referrer types with fewer than 30 claims and uses all claims with a type of referrer as the denominator. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-refgeo
+#| tbl-cap: "Geography of the referral of the hospital claims of the patients. Unit: hospital claims of the patients with a referring facility"
+# Geography of referral. Reads A$referral_geo; writes outputs/tables/D3_referral_geo.csv.
+rg <- A$referral_geo
+rgdf <- data.frame(kategori = c("Same district", "Cross-district (same province)", "Cross-province"), n = c(rg$same_kab, rg$cross_kab, rg$cross_prov),
+                   pct = round(100 * c(rg$same_kab, rg$cross_kab, rg$cross_prov) / rg$tot, 1))
+addXL("D3_referral_geo", rgdf)
+showtab(rgdf, lab = c(kategori = "Referring facility", n = "Claims", pct = "Share (%)"), cols = "n") |> gt::fmt_number(columns = pct, decimals = 1)
+```
+
+*Note.* Counts are claims in the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**H5 holds in the claims.** Most patients were seen only in hospital, primary care recorded few neurodegenerative codes, and the referral link was recorded in most hospital claims once the field was filled. For patients without a referral link, the claims cannot distinguish self-referral to hospital from a referral link left blank.

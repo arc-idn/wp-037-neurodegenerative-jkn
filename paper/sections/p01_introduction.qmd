@@ -1,0 +1,43 @@
+# Introduction {#sec-intro}
+
+## Parkinson's disease, dementia and the need for care {#sec-intro-disease}
+
+Parkinson's disease and dementia are chronic neurodegenerative diseases affecting more people as populations age. The Global Burden of Disease Study estimated `r N$gbd_pd16$text` million people had Parkinson's disease in 2016, compared with `r N$gbd_pd90$text` million in 1990. The rise reflected more than population ageing, because age-standardised prevalence also rose by `r N$gbd_pd_asr$text` [@gbd2016pd]. An epidemiological review reports higher Parkinson's disease prevalence among older people and men, with prevalence rising beyond demographic changes [@benshlomo2024]. For dementia, the same study programme forecast growth from `r N$nichols19$text` million people worldwide in 2019 to `r N$nichols50$text` million in 2050, with population growth and ageing explaining most of the increase [@nichols2022]. A systematic review of studies from 1980 to 2009 found age-standardised dementia prevalence among people aged 60 years and over ranged from `r N$prince_lo$text` to `r N$prince_hi$text` per cent in most world regions [@prince2013].
+
+The number of people with dementia in Indonesia remains uncertain, with widely varying estimates. A 2021 community survey of `r N$farina_n$text` people aged 65 years and over applied the 10/66 diagnostic algorithm and estimated an adjusted weighted dementia prevalence of `r N$farina_prev$text` per cent in Indonesia [@farina2023]. No national survey with cognitive testing provides a count for comparison with national insurance scheme claims.
+
+Dementia is usually recognised late, and people with dementia are often admitted to hospital. A systematic review of 13 studies found a mean interval of `r N$kusoro_ttd$text` years between first symptoms and diagnosis across all dementia types [@kusoro2025]. In a United States cohort of `r N$phelan_n$text` adults aged 65 years and over, the adjusted hospital admission rate was `r N$phelan_rr$text` times as high among people who developed dementia as among people without dementia. In the same cohort, the rate of admissions for ambulatory care-sensitive conditions, for which outpatient care can often prevent hospital admission, was `r N$phelan_acsc$text` times the rate among people without dementia [@phelan2012]. In hospital data from Victoria, Australia, `r N$engel_acsc$text` per cent of admissions among people with dementia aged 50 years and over were for ambulatory care-sensitive conditions [@engel2022]. Dementia's societal costs extend beyond the health system, because a global model estimated direct medical costs made up `r N$wimo_med$text` per cent and informal care `r N$wimo_inf$text` per cent of costs in 2019 [@wimo2023]. Parkinson's disease and dementia therefore test whether health insurance reaches older people early in the disease or only at a crisis, and how much care health insurance records.
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+Indonesia's national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), provides the route to universal health coverage and pays for primary care and hospital services [@agustina2019]. BPJS Kesehatan administers JKN and releases claims from a member sample for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including diagnosis fields, the payment group of the Indonesian case-base groups (INA-CBG), length of stay, discharge status and amount, while primary-care claims record each contact. The membership file records each member's segment, residence and registered facility.
+
+The claims record only contacts for which a claim is filed and codes entered by clinicians and coders. The tenth revision of the International Classification of Diseases (ICD-10) codes Parkinson's disease in G20 to G22 and Alzheimer's disease in G30. ICD-10 codes dementia in F00 to F03 and other degenerative diseases of the nervous system in G23, G31 and G32 [@whoicd10]. Studies in other countries show limits to identifying disease from routine health data codes. A systematic review of 27 studies found positive predictive values of routine dementia codes from `r N$wilk_ppv_lo$text` to `r N$wilk_ppv_hi$text` per cent and sensitivities from `r N$wilk_sens_lo$text` to `r N$wilk_sens_hi$text` per cent [@wilkinson2018]. In the United States, Medicare claims had a sensitivity of at most `r N$noyes_sens$text` per cent for Parkinson's disease self-reported in a survey, with specificity above 99 per cent [@noyes2007]. A study of the claims therefore describes patients JKN serves and diagnoses. The claims analysis does not describe disease prevalence or incidence in Indonesia.
+
+Little is known from JKN claims about how many patients with Parkinson's disease or dementia the scheme serves, who the patients are, where the patients live, how the patients reach care and at which point of the disease the first claim is recorded, how much of the expected dementia the claims show, what the hospital care, the deaths and the other conditions of the patients look like, what the care costs and whether service is spread equally across membership segments and provinces. The paper uses no survey data on patients, so the number of patients served can be compared only with estimates labelled external.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first asks how many patients JKN serves and how the number changes. The second asks who the patients are, and the third asks where patients live and are registered. The fourth asks how patients reach care and at what point of care the first claim is recorded. The fifth asks how much expected dementia the claims record. The sixth covers hospital care, deaths and other conditions, and the seventh covers spending. The eighth asks whether patients served are spread equally across membership segments, islands and provinces. @sec-framework explains what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the section of the Results that answers each question"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with Parkinson's disease or dementia does JKN serve each year, and how has the number changed from 2015 to 2024?",
+    "Who are the patients by diagnostic group, age, sex, membership segment and ward class, and how do the patients differ from the members of JKN?",
+    "Where do the patients live, and where are the patients registered for care?",
+    "How do the patients reach care, in primary care, in hospital outpatient clinics or in admissions, and where is the first claim recorded?",
+    "How much of the expected dementia do the claims record, against external estimates and against the population aged 60 years and over?",
+    "What do the claims show about hospital care, the length of stay, the deaths and the other conditions of the patients?",
+    "What do the claims cost JKN on the verified amount, on which services, and how concentrated is the spending?",
+    "Are the patients served spread equally across membership segments, islands and provinces?"),
+  `Evidence in the Results` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Parkinson's disease and dementia are defined by the ICD-10 codes in @sec-data-defs. The estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members, except where the text gives a sample count. The paper does not estimate disease prevalence or incidence in Indonesia. *Source:* this study.

@@ -1,0 +1,123 @@
+---
+title: "Parkinson's Disease and Dementia in Health Insurance Claims, 2015-2024"
+subtitle: "Patients served, the first claim, hospital care, spending and equity, in the BPJS Kesehatan sample of national health insurance claims"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Parkinson's disease and dementia in JKN claims, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Parkinson's disease and dementia in the National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-Y-01.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_neurodegenerative.qmd, and press Render (or run quarto render report_neurodegenerative.qmd in the analysis folder).
+     Output: analysis/report_neurodegenerative.html. The numbers behind every exhibit go to analysis/outputs/tables/ (one csv for each, with the names of the
+     earlier editions), the tables to analysis/outputs/neurodegenerative_tables_EN.xlsx, and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render needs no database and no password and takes about one minute.
+  The paper starts from the aggregate tables of the engine (data/neurodegenerative_jkn_aggregates.rds) and from the raw hospital claims with both amounts
+  (data/raw/neurodegenerative_fkrtl_claims.csv.gz, written once by R/00_extract.R). The render stops with a clear message if either file is missing, and stops if
+  the cost code on the claimed amount does not return the frozen tables of the engine.
+
+FLOW
+  data/neurodegenerative_jkn_aggregates.rds   the aggregate tables of the engine (list A and the patient table pt)
+  data/raw/neurodegenerative_fkrtl_claims.csv.gz   hospital claims with a neurodegenerative code, with the claimed (FKL47) and verified (FKL48) amount
+  R/01_cost.R                the cost tables from the raw claims, with the parity check
+  R/02_bundle.R              loads the aggregate file
+  R/03_corrections.R         cost on the verified amount, denominator of the shares of the conditions
+  R/04_labels_en.R           English labels of the categories
+  R/05_setup.R               packages, options, ARC style (R/arc_style.R)
+  R/06_load.R                runs R/02 to R/04; palette, denominators, helpers
+  R/07_house.R               charts without a title of their own, table helper
+  R/08_text_helpers.R        number register of the text, table helper, run information
+  R/09_framework.R           the conceptual diagram
+  R/10_checks.R              checks of the data, equity measures and arithmetic checks (Appendix A.2)
+  R/11_numbers.R             every number quoted in the text, registered once
+  R/12_workbook.R            companion workbook
+  R/13_history.R             rows of the revision history
+  sections/*.qmd             the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  outputs/                   everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document),
+# then runs the steps of the paper in order. Reads data/ and R/; writes outputs/.
+stopifnot(file.exists("report_neurodegenerative.qmd"))
+source(file.path("R", "05_setup.R"))             # step 5: packages, options, ARC style
+source(file.path("R", "06_load.R"))              # step 6: aggregate file, corrections, labels, palette, helpers
+source(file.path("R", "07_house.R"))             # step 7: charts without a title of their own, table helper
+source(file.path("R", "08_text_helpers.R"))      # step 8: number register, table helper, run information
+source(file.path("R", "09_framework.R"))         # step 9: the conceptual diagram
+source(file.path("R", "10_checks.R"))            # step 10: checks of the data and arithmetic checks
+source(file.path("R", "11_numbers.R"))           # step 11: every number quoted in the text, registered once
+source(file.path("R", "12_workbook.R"))          # step 12: companion workbook
+source(file.path("R", "13_history.R"))           # step 13: rows of the revision history
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 10, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Parkinson's disease and dementia are chronic neurodegenerative diseases affecting more people as populations age [@gbd2016pd; @nichols2022], and dementia is often recognised late [@kusoro2025]. Little is known from the claims of the national health insurance scheme (JKN) about how many patients with the diseases the scheme serves, where and at which point of care the patients first appear in the claims, how much of the expected dementia the claims record, what the care costs and whether service is spread equally.
+
+**Methods.** The analysis used the regular sample of the BPJS Kesehatan Sample Data for 2015 to 2024, a household sample of JKN members weighted to national membership. The cohort holds `r N$n_pat$text` patients with a code of Parkinson's disease, dementia or another degenerative disease in a hospital or primary-care claim and represents `r N$wt_pat$text` weighted patients. The paper describes the number, profile and geography of patients served, the first claim and referral link, and the share of expected dementia recorded in claims. The analysis covers hospital care, deaths, other conditions, the amount verified by BPJS Kesehatan and equality of the served rate across membership segments and provinces. The paper reports weighted estimates without confidence intervals.
+
+**Findings.** JKN served `r N$y24$text` weighted patients in 2024 and `r N$y15$text` in 2015, with served rates of `r N$rate24$text` and `r N$rate15$text` per 100,000 members, respectively, because patient numbers grew faster than membership. The share aged 60 years or older was `r N$old60$text` among patients versus `r N$old60_mem$text` among members. Of the patients, `r N$cov_fkrtl_only$text` were seen only in hospital and `r N$inp_first$text` were first recorded at an admission. The ten-year count of weighted patients with dementia was about `r N$capture$text` per cent of an illustrative external estimate of 1.2 million people with dementia. The claims record `r N$dem_elder$text` patients with dementia per 100,000 members aged 60 years and over, against 5,000 to 7,000 per 100,000 implied by a prevalence of 5 to 7 per cent. The verified amount of hospital claims was IDR `r N$cost_all$text` billion over the ten years, and the 10 per cent of patients with the highest spending held `r N$top10$text` of the amount. The ten-year served rate varied `r N$prov_ratio$text`-fold between provinces and was `r N$icl_ratio$text` times as high in unsubsidised as in subsidised segments.
+
+**Interpretation.** The claims record a small and growing fraction of patients with both diseases; patients reach JKN mostly through hospitals and often at an admission, with the largest differences by province and membership segment. The served rate signals detection and access without measuring disease, and the number of patients is a lower bound for the number of people with the diseases. Gaps across provinces and segments are therefore interpreted as gaps in detection and access until code validation and a national survey of dementia show otherwise.
+
+**Keywords:** Parkinson's disease; dementia; neurodegenerative diseases; national health insurance; claims data; under-diagnosis; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06a.qmd >}}
+
+{{< include sections/p06b.qmd >}}
+
+{{< include sections/p06c.qmd >}}
+
+{{< include sections/p06d.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+{{< include sections/p10b_history.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/neurodegenerative_tables_EN.xlsx).
+write_numbers()
+write_workbook()
+```

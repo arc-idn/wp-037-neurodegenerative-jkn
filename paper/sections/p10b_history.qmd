@@ -1,0 +1,19 @@
+## A.6 Revision history {.unnumbered #sec-app-history}
+
+```{r}
+#| label: tbl-history
+#| tbl-cap: "Editions of the report and what changed in each edition"
+# Formal revision history of the report. Rows 1 to 7 come from R/13_history.R; the row of this edition is written from the register of numbers (R/11_numbers.R). Writes nothing.
+H <- history_rows(OLD, NEW)
+row8 <- paste0("| 8 | 20 November 2026 | Rewritten as a paper with an abstract, eight research questions, a framework with seven hypotheses, a data and a methods chapter, results by question, a discussion, data still required, answers to the questions, ",
+  N$n_refs$text, " checked references and an appendix; all ", N$n_exh$text, " exhibits of edition 7 kept and every number of the tables unchanged, except that the shares of the conditions of the patients now divide by the patients with a hospital claim; ",
+  N$n_corr$text, " statements and labels corrected and four choices of the analysis sized (Appendix A.1 and A.3). English wording revised for the reader in a language pass, and every change was read against the earlier text. |")
+row9 <- "| 9 | 24 November 2026 | Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed. |"
+row10 <- "| 10 | 26 November 2026 | English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged. |"
+rows <- c(H$rows, row8, row9, row10)
+cells <- lapply(rows, function(r) { r <- sub("^\\| ", "", sub(" \\|$", "", r)); p <- regexpr(" \\| ", r, fixed = FALSE); a1 <- substr(r, 1, p - 1); r2 <- substring(r, p + 3)
+  q <- regexpr(" \\| ", r2); c(a1, substr(r2, 1, q - 1), substring(r2, q + 3)) })
+tab(data.frame(Edition = vapply(cells, `[`, "", 1), Date = vapply(cells, `[`, "", 2), `What changed` = vapply(cells, `[`, "", 3), check.names = FALSE))
+```
+
+*Note.* The numbers of tables and figures in the rows of the earlier editions are the numbers of those editions. *Source:* this study.

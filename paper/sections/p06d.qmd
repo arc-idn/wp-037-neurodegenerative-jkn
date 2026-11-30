@@ -1,0 +1,219 @@
+## RQ7: What do the claims cost JKN? {#sec-rq7}
+
+**The verified amount of the hospital claims was IDR `r N$cost24$text` billion in 2024 against IDR `r N$cost15$text` billion in 2015, and IDR `r N$cost_all$text` billion over the ten years.** For Jaminan Kesehatan Nasional (JKN), the verified amount rose to IDR `r N$cost19$text` billion in 2019, fell to IDR `r N$cost20$text` billion in 2020 and IDR `r N$cost21$text` billion in 2021, then rose to IDR `r N$cost22$text` billion in 2022, IDR `r N$cost23$text` billion in 2023 and IDR `r N$cost24$text` billion in 2024 (@fig-cost-year). In the sample, claims with an amount grew from `r N$ncl15$text` in 2015 to `r N$ncl24$text` in 2024, while the mean verified amount per claim went from IDR `r N$mean15$text` to IDR `r N$mean24$text`. The verified amount equals the claimed amount in nine of the ten years, while in 2023 the verified amount is `r N$ver_pct23$text` of the claimed amount (@tbl-claimed-verified).
+
+```{r}
+#| label: fig-cost-year
+#| fig-cap: "**The verified amount of hospital claims rose from 2015 to 2024 with a dip in 2020 and 2021.** Unit: IDR billion, weighted by PSTV15, verified amount of hospital claims with a neurodegenerative code (FKL48), by year. The amount covers hospital claims only. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3.4
+# Verified amount by year. Reads A$cost_year (verified amount, R/03_corrections.R); writes outputs/tables/H1_cost_year.csv.
+cy <- A$cost_year
+addXL("H1_cost_year", cy)
+ggplot(cy, aes(yr, total_bil_idr)) + geom_col(fill=NAVY, width=.7) +
+  geom_text(aes(label=fmt(total_bil_idr)), vjust=-0.5, size=3.9, color=NAVY) +
+  yrx() + scale_y_continuous(expand=expansion(mult=c(0,.12))) +
+  labs(title="JKN neurodegenerative-disease spend per year (national projection, verified amount FKL48)",
+       subtitle="Unit: IDR billion weighted. JKN medical cost only; LTC & caregiver cost NOT included.",
+       x=NULL, y="IDR billion", caption=CAPV) + th()
+```
+
+```{r}
+#| label: tbl-claimed-verified
+#| tbl-cap: "Claimed and verified spending by year. Unit: hospital claims in the sample and IDR billion, weighted"
+# Claimed (FKL47) against verified (FKL48) spending by year, from the raw hospital claims. Reads CV (R/03_corrections.R); writes outputs/tables/H1c_claimed_verified.csv.
+cv <- CV
+names(cv) <- c("Year", "Claims with a claimed amount", "Claims with a verified amount", "Claimed spend (IDR bn, weighted)", "Verified spend (IDR bn, weighted)", "Verified as per cent of claimed")
+addXL("H1c_claimed_verified", cv)
+cvt <- cv; cvt$Year <- as.character(cvt$Year)
+for (j in 4:6) cvt[[j]] <- formatC(cvt[[j]], format = "f", digits = 1)
+showtab(cvt, cols = c("Claims with a claimed amount", "Claims with a verified amount"))
+```
+
+*Note.* Only claims with an amount above zero count. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**Parkinson's disease accounts for `r N$cg_pd_share$text` of the verified amount, dementia for `r N$cg_dem_share$text` and the other degenerative diseases for `r N$cg_oth_share$text`. The other degenerative diseases cost the most per claim.** The mean verified amount per claim is IDR `r N$cg_pd_mean$text` for Parkinson's disease, IDR `r N$cg_dem_mean$text` for dementia and IDR `r N$cg_oth_mean$text` for the other degenerative diseases (@tbl-cost-group). The first code on each claim determines the diagnostic group.
+
+```{r}
+#| label: tbl-cost-group
+#| tbl-cap: "Verified amount by diagnostic group. Unit: hospital claims in the sample and IDR billion, weighted"
+# Verified amount by diagnostic group of the claim. Reads A$cost_grp; writes outputs/tables/H1b_cost_grp.csv.
+cg2 <- A$cost_grp |> select(grp, n_claims, total_bil_idr, mean_cost)
+addXL("H1b_cost_grp", cg2)
+showtab(cg2, lab = c(grp = "Diagnostic group", n_claims = "Claims (sample)", total_bil_idr = "Verified amount (IDR bn, weighted)", mean_cost = "Mean per claim (IDR)"), cols = c("n_claims", "mean_cost")) |>
+  gt::fmt_number(columns = total_bil_idr, decimals = 1)
+```
+
+*Note.* The mean per claim is unweighted. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**Admissions hold `r N$inp_cost_share$text` of the verified amount with `r N$inp_share$text` of the claims.** The mean verified amount is IDR `r N$cs_inp_mean$text` per admission against IDR `r N$cs_out_mean$text` per outpatient claim, or `r N$cs_ratio$text` times as much (@tbl-cost-setting). The 10 per cent of patients with the highest spending account for `r N$top10$text` of the total verified amount, and the 1 per cent with the highest spending for `r N$top1$text` (@fig-pareto).
+
+```{r}
+#| label: tbl-cost-setting
+#| tbl-cap: "Verified amount by care setting. Unit: hospital claims in the sample and IDR billion, weighted"
+# Verified amount by care setting. Reads A$cost_setting; writes outputs/tables/H2_cost_setting.csv.
+addXL("H2_cost_setting", A$cost_setting)
+showtab(A$cost_setting, lab = c(kategori = "Setting", n_claims = "Claims (sample)", total_bil_idr = "Verified amount (IDR bn, weighted)", mean_cost = "Mean per claim (IDR)"), cols = c("n_claims", "mean_cost")) |>
+  gt::fmt_number(columns = total_bil_idr, decimals = 1)
+```
+
+*Note.* The mean per claim is unweighted. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**The 10 per cent of patients with the highest spending hold more than half of the verified amount.** Unit: share of the weighted verified amount held by the highest-spending patients, by group of patients ranked on the verified amount of all their claims. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15 (the table of the figure is @tbl-app-pareto)."
+#| fig-height: 3
+# Concentration of the verified amount. Reads A$pareto; writes outputs/tables/H3_pareto.csv.
+addXL("H3_pareto", A$pareto)
+pa <- A$pareto
+ggplot(pa, aes(factor(top_pct), spend_share)) + geom_col(fill=NAVY, width=.6) +
+  geom_text(aes(label=paste0(spend_share,"%")), vjust=-0.5, size=3.9, color=NAVY, fontface="bold") +
+  scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.1))) +
+  labs(title="Cost concentration: top X% of patients = Y% of neurodegenerative spend",
+       x="Top % of patients (by cost)", y="% of spend", caption=CAPV) + th()
+```
+
+**One group of minor chronic disease accounts for `r N$cbg1_share$text` of the verified amount, and a few rare groups with intensive care have the highest cost for each claim.** The group "minor chronic diseases, other" contains `r N$cbg1_claims$text` claims with a mean of IDR `r N$cbg1_mean$text`, while the group of long-term mechanical ventilation with tracheostomy accounts for `r N$cbg3_claims$text` claims at a far higher cost for each claim (@tbl-cbg). Stroke with moderate infarct and mental disorders also appear among the twelve largest groups, so the claims of patients with a neurodegenerative code include care for conditions that accompany the diseases.
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The twelve INA-CBG groups with the highest verified amount. Unit: hospital claims in the sample and IDR billion, weighted"
+# Twelve INA-CBG groups with the highest verified amount. Reads A$cbg_top; writes outputs/tables/H4_cbg_top.csv.
+cb <- A$cbg_top |> head(12)
+addXL("H4_cbg_top", cb)
+showtab(cb, lab = c(cbg = "INA-CBG group", n_claims = "Claims (sample)", total_bil_idr = "Verified amount (IDR bn, weighted)", mean_cost = "Mean per claim (IDR)"), cols = c("n_claims", "mean_cost")) |>
+  gt::fmt_number(columns = total_bil_idr, decimals = 1)
+```
+
+*Note.* The table uses Indonesian group names from the INA-CBG code book. Two codes appear as numbers in the data and table. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**H6 holds in the claims.** Spending is concentrated in a small share of patients and in admissions. The amount covers hospital claims only, and direct medical cost accounts for only part of the societal cost of dementia [@wimo2023].
+
+## RQ8: Are the patients served spread equally? {#sec-rq8}
+
+### Segments and islands against the members {#sec-rq8-repr}
+
+**The representation index is far above 1 for the non-workers and the self-paying members and below 1 for the subsidised segments.** The index is `r N$ri_nw$text` for the non-workers, `r N$ri_pbpu$text` for the self-paying members, `r N$ri_ppu$text` for the employees, `r N$ri_apbd$text` for PBI APBD and `r N$ri_apbn$text` for PBI APBN (@tbl-repr). Island indices are `r N$ri_java$text` for Java and `r N$ri_mp$text` for Maluku and Papua.
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation of segments and islands among the patients. Unit: per cent of weighted patients and of weighted members, and the ratio of the two"
+# Representation index of the segments and the islands. Reads A$repr_index; writes outputs/tables/I1_representation_index.csv.
+ri <- A$repr_index |> filter(char %in% c("Membership Segment", "Island")) |> select(char, level, Overall, GeneralPop, repr) |> arrange(char, desc(repr))
+addXL("I1_representation_index", ri)
+showtab(ri, lab = c(char = "Characteristic", level = "Group", Overall = "Patients (%)", GeneralPop = "Members (%)", repr = "Representation index"), dec = 1)
+```
+
+*Note.* The representation index divides a group's share among patients by the group's share among members. A value above 1 means the group is more frequent among patients than among members. The index for other characteristics is in @tbl-app-repr. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Provinces {#sec-rq8-prov}
+
+**The ten-year served rate differs by a factor of `r N$prov_ratio$text` between the provinces, from `r N$prov_lo$text` per 100,000 members in `r N$prov_lo_name$text` to `r N$prov_hi$text` in `r N$prov_hi_name$text`.** Rates are highest in `r N$prov_hi_name$text`, `r N$prov2_name$text` (`r N$prov2_rate$text`), `r N$prov3_name$text` (`r N$prov3_rate$text`), `r N$prov4_name$text` (`r N$prov4_rate$text`) and `r N$prov5_name$text` (`r N$prov5_rate$text`), and lowest in `r N$prov_lo_name$text`, `r N$prov_lo2_name$text` (`r N$prov_lo2$text`), `r N$prov_lo3_name$text` (`r N$prov_lo3$text`) and `r N$prov_lo4_name$text` (`r N$prov_lo4$text`) (@tbl-prov-rate and @fig-map). Island rates range from `r N$isl_rate_mp$text` per 100,000 in Maluku and Papua to `r N$isl_rate_java$text` on Java. A higher rate is consistent with better detection and better access to geriatric and neurological services, while a lower rate is consistent with under-diagnosis. The map therefore shows detection and access, not disease.
+
+```{r}
+#| label: tbl-prov-rate
+#| tbl-cap: "Ten-year served rate by province, the six highest and the four lowest. Unit: weighted unique patients per 100,000 weighted members"
+# Ten-year served rate by province: the six highest and the four lowest. Reads A$served_rate_prov; writes outputs/tables/I2_served_rate_prov.csv. The table of all provinces is @tbl-app-prov.
+srp <- A$served_rate_prov |> filter(prov_name != "Unknown") |> select(prov_name, island, raw_pts, neuro_wt, genpop_wt, rate_per100k) |> arrange(desc(rate_per100k))
+sr10 <- rbind(head(srp, 6), tail(srp, 4))
+addXL("I2_served_rate_prov", sr10)
+showtab(sr10, lab = c(prov_name = "Province", island = "Island", raw_pts = "Patients (sample)", neuro_wt = "Patients (weighted)", genpop_wt = "Members (weighted)", rate_per100k = "Rate per 100,000 members"),
+        cols = c("raw_pts", "neuro_wt", "genpop_wt", "rate_per100k"))
+```
+
+*Note.* The rate counts patients over ten years against weighted members of the sample, so the rate is a ten-year rate. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "**The ten-year served rate is highest in Bali, Yogyakarta and Jakarta and lowest in the provinces of Papua.** Unit: weighted unique patients per 100,000 weighted members, 2015-2024, by province; a darker colour means a higher rate. Provinces with fewer than 30 patients in the sample are left out. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.8
+# Province map of the ten-year served rate. Reads A$served_rate_prov and the boundaries in geo/; writes outputs/I_served_rate_map_EN.svg and .png.
+LANG <- "EN"
+srm <- A$served_rate_prov |> dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case=TRUE), raw_pts>=30)
+.m <- tryCatch({ Sys.setenv(ARC_GEO_DIR = "geo"); source("R/arc_map.R")
+  arc_map(srm, region="prov_name", value="rate_per100k", level="province",
+          out=file.path(OUT_DIR, paste0("I_served_rate_map_", LANG)),
+          legend="per 100k", palette="burden", collapse_papua=TRUE) },
+  error=function(e) NULL)
+if (!is.null(.m)) {
+  # the map keeps its own larger title size, so the title is broken into two lines to stay inside the figure
+  print(arc_wrap_labels(.m$plot + labs(title=paste(strwrap("SERVED neurodegenerative rate per 100,000 JKN members, by province (DETECTION/ACCESS map)", 62), collapse="\n"),
+                 subtitle="TIER-2: darker = better detection/access, NOT more disease. Provinces with <30 raw patients suppressed. Numerator & denominator from the regular sample.",
+                 caption=paste(strwrap(CAP, 80), collapse="\n"))))
+} else {
+  ggplot(head(srm,15), aes(rate_per100k, reorder(prov_name, rate_per100k))) + geom_col(fill=NAVY) +
+    labs(title="Served neurodegenerative rate per 100k (map unavailable, bar shown)",
+         x="per 100k", y=NULL, caption=CAP) + th()
+}
+```
+
+**Dementia is too sparse for a map by province.** The sample includes `r N$dem_prov_lt10$text` provinces with fewer than 10 patients with dementia, and the table lists Central, West and East Java first among the ten provinces with the most patients with dementia (@tbl-dem-prov). A province omitted from the table may still have patients with dementia.
+
+```{r}
+#| label: tbl-dem-prov
+#| tbl-cap: "The ten provinces with the most patients with dementia. Unit: patients in the sample and weighted patients"
+# Dementia by province: the ten provinces with the most patients (at least 10 in the sample). Reads A$dementia_prov; writes outputs/tables/I2b_dementia_prov.csv (all provinces).
+dp <- A$dementia_prov |> filter(prov_name != "Unknown")
+addXL("I2b_dementia_prov", dp)
+dp_show <- dp |> filter(raw_pts >= 10) |> head(10) |> select(prov_name, island, raw_pts, wt_pts)
+showtab(dp_show, lab = c(prov_name = "Province", island = "Island", raw_pts = "Patients (sample)", wt_pts = "Patients (weighted)"))
+```
+
+*Note.* The table excludes provinces with fewer than 10 patients in the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Membership segments {#sec-rq8-seg}
+
+**The ten-year served rate rises with the ability to pay: the rate of the non-workers is `r N$ses_nw$text` per 100,000 members and the rate of PBI APBN is `r N$ses_apbn$text`.** The rate is `r N$ses_pbpu$text` for self-paying members, `r N$ses_ppu$text` for employees and `r N$ses_apbd$text` for PBI APBD (@fig-ses). The rate is `r N$icl_nonpbi$text` per 100,000 members in unsubsidised segments compared with `r N$icl_pbi$text` in subsidised segments, a ratio of `r N$icl_ratio$text`. The rate of self-paying members is `r N$icl_pbpu_ratio$text` times the rate of subsidised segments (@tbl-equity). The concentration index is `r N$ci$text`, and a positive index means the rate is concentrated in higher-ranked segments.
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**The ten-year served rate is lowest in the subsidised segments.** Unit: weighted unique patients per 100,000 weighted members, 2015-2024, by membership segment. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Ten-year served rate by membership segment. Reads A$ses_gradient; writes outputs/tables/I3_ses_gradient.csv.
+sg <- A$ses_gradient |> mutate(segmen=fct_reorder(segmen, rate_per100k))
+addXL("I3_ses_gradient", A$ses_gradient |> select(segmen,pbi,neuro_wt,genpop_wt,rate_per100k))
+ggplot(sg, aes(rate_per100k, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=fmt(rate_per100k)), hjust=-0.1, size=3.9, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(GOLD,NAVY), c("PBI (subsidised)","Non-PBI")), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.16))) +
+  labs(title="SERVED neurodegenerative rate per 100k by segmentation (SES) - detection/access gradient",
+       subtitle="PBI = subsidised (poor); Non-PBI = self-funded/workers. Gradient = inverse care law if the better-off are better detected/served.",
+       x="Patients/100k members", y=NULL, caption=CAP) + th()
+```
+
+**The gradient of dementia is as steep as the gradient of all the diseases together.** The dementia rate is `r N$sesd_nw$text` per 100,000 members among non-workers and `r N$sesd_apbn$text` in PBI APBN. The dementia rate in unsubsidised segments is `r N$icld_ratio$text` times the rate in subsidised segments, compared with `r N$icl_ratio$text` for all the diseases (@fig-ses-dem). The concentration index for dementia is `r N$cid$text`, compared with `r N$ci$text` for all the diseases. H7 holds in the claims for both gradients.
+
+```{r}
+#| label: fig-ses-dem
+#| fig-cap: "**The gradient of dementia follows the gradient of all the diseases together.** Unit: weighted unique patients with dementia per 100,000 weighted members, 2015-2024, by membership segment. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Ten-year served rate of dementia by membership segment. Reads A$ses_gradient_dem; writes outputs/tables/I3b_ses_gradient_dem.csv.
+sgd <- A$ses_gradient_dem |> mutate(segmen=fct_reorder(segmen, rate_per100k))
+addXL("I3b_ses_gradient_dem", A$ses_gradient_dem |> select(segmen,pbi,dem_wt,genpop_wt,rate_per100k))
+ggplot(sgd, aes(rate_per100k, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=fmt(rate_per100k)), hjust=-0.1, size=3.9, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(GOLD,NAVY), c("PBI (subsidised)","Non-PBI")), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.16))) +
+  labs(title="SERVED DEMENTIA rate per 100k by segmentation (SES) - the most detection-sensitive subgroup",
+       subtitle="A steep gradient = dementia detection tilted toward the able-to-pay segment (detection inverse-care-law).",
+       x="Dementia patients/100k members", y=NULL, caption=CAP) + th()
+```
+
+```{r}
+#| label: tbl-equity
+#| tbl-cap: "Formal measures of the inequality of the ten-year served rate. Unit: ratios, rates per 100,000 members and a concentration index"
+# Concentration index (Kakwani) and inverse care ratios of the ten-year served rate, for all the diseases and for dementia. Reads A$ses_gradient (R/10_checks.R); writes outputs/tables/I5_formal_equity.csv.
+eqdf <- data.frame(
+  metric = c("Concentration Index (Kakwani), neurodegenerative detection", "Inverse care law: non-PBI / PBI ratio (aggregate)", "Inverse care law: PBPU / mean PBI ratio",
+             "PBI detection rate (per 100k)", "Non-PBI detection rate (per 100k)"),
+  value = c(ifelse(is.na(ci$CI), ci$flag, sprintf("%+.3f", ci$CI)), sprintf("%.2f x", icl$icl_aggregate), sprintf("%.2f x", icl$icl_pbpu), fmt(icl$r_pbi), fmt(icl$r_nonpbi)))
+addXL("I5_formal_equity", eqdf)
+eqt <- data.frame(Measure = c("Concentration index (Kakwani)", "Rate of the segments not subsidised per 100,000 members", "Rate of the subsidised segments per 100,000 members",
+                              "Ratio of the not subsidised to the subsidised rate", "Ratio of the self-paying (PBPU) rate to the subsidised rate"),
+                  `All diseases` = c(sprintf("%+.3f", ci$CI), fmt(icl$r_nonpbi), fmt(icl$r_pbi), sprintf("%.2f", icl$icl_aggregate), sprintf("%.2f", icl$icl_pbpu)),
+                  Dementia = c(sprintf("%+.3f", cid$CI), fmt(icld$r_nonpbi), fmt(icld$r_pbi), sprintf("%.2f", icld$icl_aggregate), sprintf("%.2f", icld$icl_pbpu)), check.names = FALSE)
+showtab(eqt)
+```
+
+*Note.* The concentration index ranks the five membership segments from PBI APBN through PBI APBD, PBPU and PPU to non-worker as a proxy for the ability to pay. The ranking cannot measure wealth because the claims carry no household wealth. A true socioeconomic index needs household wealth from a survey such as Susenas. The rates are not standardised for age, and the segments differ in age structure. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**H7 holds in the claims, and the gradient is a gradient of detection and access.** The served rate is higher in unsubsidised segments and in provinces with large cities, and the dementia gradient matches the gradient for all the diseases. The claims cannot show whether the gradient also reflects a higher need because the segments differ in age. The gradient therefore points first to unequal detection and access, before any interpretation as unequal disease.
